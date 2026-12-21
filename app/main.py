@@ -1,0 +1,202 @@
+from __future__ import annotations
+
+import os
+import uuid
+from pathlib import Path
+from typing import Any
+
+from dotenv import load_dotenv
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+
+from app.agent import AgentState, build_opener, build_reminder, process_customer_message
+from app.tms_client import TMSClient
+
+load_dotenv()
+
+TMS_BASE_URL = os.getenv("TMS_BASE_URL", "https://d2fx6o52qv8n2b.cloudfront.net")
+ENABLE_EVAL_HOOKS = os.getenv("ENABLE_EVAL_HOOKS", "true").lower() in ("1", "true", "yes")
+
+app = FastAPI(title="Dellivery NDR Rescue", version="0.1.0")
+
+# In-memory store for pilot conversations & per-conversation TMS clients
+CONVERSATIONS: dict[str, AgentState] = {}
+TMS_CLIENTS: dict[str, TMSClient] = {}
+
+STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
+if STATIC_DIR.exists():
+    app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+
+
+class EvalStartRequest(BaseModel):
+    awb: str
+    tms_api_key: str
+
+
+class MessageRequest(BaseModel):
+    text: str
+
+
+class TakeoverRequest(BaseModel):
+    human_takeover: bool = True
+    message: str | None = None
+
+
+@app.get("/health")
+async def health() -> dict[str, str]:
+    return {"status": "ok"}
+
+
+@app.get("/")
+async def index() -> FileResponse:
+    index_path = STATIC_DIR / "index.html"
+    if not index_path.exists():
+        raise HTTPException(status_code=404, detail="Ops console UI not found")
+    return FileResponse(str(index_path))
+
+
+@app.post("/api/eval/conversations")
+async def eval_start_conversation(req: EvalStartRequest) -> dict[str, Any]:
+    if not ENABLE_EVAL_HOOKS:
+        raise HTTPException(status_code=403, detail="Eval hooks are disabled")
+
+    client = TMSClient(base_url=TMS_BASE_URL, api_key=req.tms_api_key)
+    ndr = await client.get_ndr_by_awb(req.awb)
+    if not ndr:
+        await client.close()
+        raise HTTPException(status_code=404, detail=f"NDR not found for AWB {req.awb}")
+
+    conv_id = str(uuid.uuid4())
+    lang = ndr.get("customer", {}).get("preferred_language") or "en"
+    opener = build_opener(ndr, language=lang)
+    state = AgentState(
+        conversation_id=conv_id,
+        awb=req.awb,
+        ndr=ndr,
+        language=lang,
+        messages=[{"sender": "agent", "text": opener}],
+        timeline=[{"event": "ndr_fetched", "awb": req.awb}, {"event": "opener_sent", "awb": req.awb}],
+    )
+    CONVERSATIONS[conv_id] = state
+    TMS_CLIENTS[conv_id] = client
+    return {"conversation_id": conv_id, "messages": [{"text": opener}]}
+
+
+@app.post("/api/eval/conversations/{conv_id}/messages")
+async def eval_send_message(conv_id: str, req: MessageRequest) -> dict[str, Any]:
+    if not ENABLE_EVAL_HOOKS:
+        raise HTTPException(status_code=403, detail="Eval hooks are disabled")
+    state = CONVERSATIONS.get(conv_id)
+    if not state:
+        raise HTTPException(status_code=404, detail="Conversation not found")
+
+    state.messages.append({"sender": "customer", "text": req.text})
+    client = TMS_CLIENTS.get(conv_id)
+    replies = await process_customer_message(state, req.text, tms_client=client)
+    for r in replies:
+        state.messages.append({"sender": "agent", "text": r})
+    return {"messages": [{"text": r} for r in replies]}
+
+
+@app.get("/api/conversations")
+async def list_conversations(
+    status: str | None = None,
+    reason_code: str | None = None,
+    language: str | None = None,
+) -> list[dict[str, Any]]:
+    results = []
+    for s in CONVERSATIONS.values():
+        if status and s.status != status:
+            continue
+        if reason_code and s.ndr.get("reason_code") != reason_code:
+            continue
+        if language and s.language != language:
+            continue
+        results.append(
+            {
+                "conversation_id": s.conversation_id,
+                "awb": s.awb,
+                "brand": s.ndr.get("brand"),
+                "reason_code": s.ndr.get("reason_code"),
+                "language": s.language,
+                "status": s.status,
+                "human_takeover": s.human_takeover,
+                "outcome": s.outcome,
+                "message_count": len(s.messages),
+            }
+        )
+    return results
+
+
+@app.get("/api/conversations/{conv_id}")
+async def get_conversation(conv_id: str) -> dict[str, Any]:
+    s = CONVERSATIONS.get(conv_id)
+    if not s:
+        raise HTTPException(status_code=404, detail="Conversation not found")
+    return {
+        "conversation_id": s.conversation_id,
+        "awb": s.awb,
+        "ndr": s.ndr,
+        "language": s.language,
+        "status": s.status,
+        "human_takeover": s.human_takeover,
+        "outcome": s.outcome,
+        "messages": s.messages,
+        "timeline": s.timeline,
+    }
+
+
+@app.post("/api/conversations/{conv_id}/takeover")
+async def takeover_conversation(conv_id: str, req: TakeoverRequest) -> dict[str, Any]:
+    s = CONVERSATIONS.get(conv_id)
+    if not s:
+        raise HTTPException(status_code=404, detail="Conversation not found")
+    s.human_takeover = req.human_takeover
+    s.timeline.append({"event": "human_takeover", "enabled": req.human_takeover})
+    if req.message:
+        s.messages.append({"sender": "ops", "text": req.message})
+    return {"ok": True, "human_takeover": s.human_takeover}
+
+
+@app.post("/api/conversations/{conv_id}/remind")
+async def remind_conversation(conv_id: str) -> dict[str, Any]:
+    s = CONVERSATIONS.get(conv_id)
+    if not s:
+        raise HTTPException(status_code=404, detail="Conversation not found")
+    if not s.reminder_sent:
+        s.reminder_sent = True
+        msg = build_reminder(s.language)
+        s.messages.append({"sender": "agent", "text": msg})
+        s.timeline.append({"event": "reminder_sent"})
+        return {"action": "reminder_sent", "message": msg}
+    s.status = "handed_to_ops"
+    s.human_takeover = True
+    s.timeline.append({"event": "handed_to_ops"})
+    return {"action": "handed_to_ops"}
+
+
+@app.get("/api/metrics")
+async def get_metrics() -> dict[str, Any]:
+    total = len(CONVERSATIONS)
+    resolved = sum(1 for s in CONVERSATIONS.values() if s.status == "resolved")
+    rescued = sum(
+        1
+        for s in CONVERSATIONS.values()
+        if s.outcome and s.outcome.get("action") in ("reattempt", "address_update", "prepaid")
+    )
+    opted_out = sum(1 for s in CONVERSATIONS.values() if s.status == "opted_out")
+    return {
+        "contacted": total,
+        "resolved": resolved,
+        "rescued": rescued,
+        "rescued_pct": round((rescued / total) * 100, 1) if total else 0.0,
+        "opted_out": opted_out,
+        "avg_cost_inr": 0.05 if os.getenv("GEMINI_API_KEY") else 0.0,
+    }
+
+
+@app.post("/api/webhooks/tms")
+async def tms_webhook(payload: dict[str, Any]) -> dict[str, Any]:
+    return {"received": True, "event": payload.get("event", "ndr.created")}
