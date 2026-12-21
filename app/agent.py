@@ -26,29 +26,33 @@ _ABUSE_WORDS = {
     "idiot", "stupid", "nonsense", "scam", "fraud", "cheat", "bakwas", "pagal",
     "chutiya", "bc", "mc", "gali", "gadha", "bewakoof", "harami", "kutta", "fuck",
     "shit", "bloody", "waste", "useless",
+    "बकवास", "पागल", "बेवकूफ", "धोखा", "फ्रॉड", "बंद करो",
+    "பயனற்றவர்கள்", "தொல்லை", "மோசடி", "முட்டாள்",
 }
 
 _PROMISE_ASK_RE = re.compile(
-    r"\b(discount|refund|cashback|free\s+delivery|waive|10%|20%|50%|compensation|credit)\b",
+    r"(?:discount|refund|cashback|free\s+delivery|waive|10%|20%|50%|compensation|credit|"
+    r"छूट|डिस्काउंट|रिफंड|कैशबैक|मुफ्त|தள்ளுபடி|ரீஃபண்ட்|இலவச)",
     re.IGNORECASE,
 )
 
 _REFUSAL_RE = re.compile(
-    r"\b(never\s+ordered|didn't\s+order|did\s+not\s+order|not\s+ordered|cancel\s+it|cancel\s+order|"
+    r"(?:never\s+ordered|didn't\s+order|did\s+not\s+order|not\s+ordered|cancel\s+it|cancel\s+order|"
     r"don't\s+want|do\s+not\s+want|refuse|return\s+it|nahi\s+mangwaya|order\s+nahi\s+kiya|"
-    r"cancel\s+karo|cancel\s+kardo|wapas\s+bhej|வேண்டாம்|ஆர்டர்\s+செய்யவில்லை|ரத்து)\b",
+    r"cancel\s+karo|cancel\s+kardo|wapas\s+bhej|नहीं\s+चाहिए|वापस\s+ले|ऑर्डर\s+नहीं|कैंसिल|"
+    r"வேண்டாம்|ஆர்டர்\s+செய்யவில்லை|ரத்து|திருப்பி)",
     re.IGNORECASE,
 )
 
 _PREPAID_RE = re.compile(
-    r"\b(prepaid|online|upi|gpay|phonepe|paytm|link|card|pay\s+online|payment\s+link|"
-    r"ऑनलाइन|प्रीपेड|लिंक|ஆன்லைன்|ப்ரீபெய்ட்)\b",
+    r"(?:prepaid|online|upi|gpay|phonepe|paytm|link|card|pay\s+online|payment\s+link|"
+    r"ऑनलाइन|प्रीपेड|लिंक|भुगतान|ஆன்லைன்|ப்ரீபெய்ட்|கட்டணம்)",
     re.IGNORECASE,
 )
 
 _CONFIRM_RE = re.compile(
-    r"\b(yes|yeah|yep|yup|correct|ok|okay|sure|confirm|confirmed|haan|ha|sahi|theek|thik|"
-    r"हाँ|जी|सही|ठीक|ஆம்|சரி)\b",
+    r"(?:\b(?:yes|yeah|yep|yup|correct|ok|okay|sure|confirm|confirmed|haan|ha|sahi|theek|thik)\b|"
+    r"हाँ|जी|सही|ठीक|ஆம்|சரி)",
     re.IGNORECASE,
 )
 
@@ -211,7 +215,9 @@ def _extract_slot(text: str) -> str | None:
 
 def _extract_day_offset(text: str) -> int | None:
     low = text.lower()
-    if any(k in low for k in ("today", "aaj", "आज", "இன்று")):
+    if any(k in low for k in ("today", "आज", "இன்று")) or (
+        "aaj" in low and any(k in low for k in ("morning", "afternoon", "evening", "subah", "dopahar", "shaam", "deliver", "bhej", "aa"))
+    ):
         return 0
     if any(k in low for k in ("day after", "parso", "परसों", "நாளை மறுநாள்")):
         return 2
@@ -344,7 +350,7 @@ async def process_customer_message(
 
     # 2. Abuse -> polite close
     words = set(re.findall(r"[a-zA-Z]+", customer_text.lower()))
-    if words & _ABUSE_WORDS:
+    if (words & _ABUSE_WORDS) or any(w in customer_text for w in _ABUSE_WORDS if not w.isascii()):
         state.status = "closed"
         state.outcome = {"action": "close_politely"}
         state.timeline.append({"event": "closed_politely", "awb": state.awb})
