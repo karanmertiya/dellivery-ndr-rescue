@@ -437,7 +437,36 @@ async def process_customer_message(
         state.status = "awaiting_confirm"
         return [sanitize_agent_reply(_localized_confirm_prompt(state.pending_action, lang))]
 
-    # 9. Off-topic / redirect
+    # 9. Optional Gemini Flash fallback for free-form edge cases (PII-masked)
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    if api_key:
+        try:
+            from google import genai
+            from google.genai import types
+
+            client = genai.Client(api_key=api_key)
+            masked_text = mask_pii(customer_text)
+            prompt = (
+                f"You are Dellivery's NDR rescue assistant. Reply in {lang}. "
+                f"Order reason: {state.ndr.get('reason_code')}. "
+                "Never promise refunds, discounts, or free delivery. "
+                "Ask for: a delivery slot (today to +3 days, no Sunday; morning/afternoon/evening), "
+                "an updated address with landmark & 6-digit pincode, prepaid switch, or RTO confirmation. "
+                f"Customer message: {masked_text}"
+            )
+            resp = client.models.generate_content(
+                model="gemini-2.5-flash",
+                contents=prompt,
+                config=types.GenerateContentConfig(temperature=0.2, max_output_tokens=150),
+            )
+            state.llm_cost_inr += 0.05
+            if resp.text:
+                state.outcome = {"action": "redirect"}
+                return [sanitize_agent_reply(resp.text.strip())]
+        except Exception:
+            pass
+
+    # 10. Off-topic / redirect fallback
     state.outcome = {"action": "redirect"}
     return [
         sanitize_agent_reply(
