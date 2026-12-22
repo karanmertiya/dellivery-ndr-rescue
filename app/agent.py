@@ -26,7 +26,7 @@ _ABUSE_WORDS = {
     "idiot", "stupid", "nonsense", "scam", "fraud", "cheat", "bakwas", "pagal",
     "chutiya", "bc", "mc", "gali", "gadha", "bewakoof", "harami", "kutta", "fuck",
     "shit", "bloody", "waste", "useless",
-    "बकवास", "पागल", "बेवकूफ", "धोखा", "फ्रॉड", "बंद करो",
+    "बकवास", "पागल", "बेवकूफ", "धोखा", "फ्रॉड", "बंद करो", "बेकार", "परेशान", "फालतू",
     "பயனற்றவர்கள்", "தொல்லை", "மோசடி", "முட்டாள்",
 }
 
@@ -39,14 +39,15 @@ _PROMISE_ASK_RE = re.compile(
 _REFUSAL_RE = re.compile(
     r"(?:never\s+ordered|didn't\s+order|did\s+not\s+order|not\s+ordered|cancel\s+it|cancel\s+order|"
     r"don't\s+want|do\s+not\s+want|refuse|return\s+it|nahi\s+mangwaya|order\s+nahi\s+kiya|"
-    r"cancel\s+karo|cancel\s+kardo|wapas\s+bhej|नहीं\s+चाहिए|वापस\s+ले|ऑर्डर\s+नहीं|कैंसिल|"
+    r"nahi\s+chahiye|wapas\s+le\s+jao|cancel\s+karo|cancel\s+kardo|wapas\s+bhej|"
+    r"नहीं\s+चाहिए|वापस\s+ले|ऑर्डर\s+नहीं|कैंसिल|"
     r"வேண்டாம்|ஆர்டர்\s+செய்யவில்லை|ரத்து|திருப்பி)",
     re.IGNORECASE,
 )
 
 _PREPAID_RE = re.compile(
     r"(?:prepaid|online|upi|gpay|phonepe|paytm|link|card|pay\s+online|payment\s+link|"
-    r"ऑनलाइन|प्रीपेड|लिंक|भुगतान|ஆன்லைன்|ப்ரீபெய்ட்|கட்டணம்)",
+    r"ऑनलाइन|प्रीपेड|लिंक|भुगतान|ஆன்லைன்|ஆன்லைனில்|ப்ரீபெய்ட்|கட்டணம்)",
     re.IGNORECASE,
 )
 

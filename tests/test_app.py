@@ -83,3 +83,45 @@ def test_health_endpoint():
     resp = client.get("/health")
     assert resp.status_code == 200
     assert resp.json() == {"status": "ok"}
+
+
+@pytest.mark.asyncio
+async def test_agent_hindi_and_tamil_flows():
+    ndr_hi = {
+        "awb": "DLVHI1",
+        "brand": "Plum",
+        "reason_code": "COD_NOT_READY",
+        "customer": {"preferred_language": "hi"},
+        "address": {"city": "Delhi"},
+    }
+    s_hi = AgentState(conversation_id="hi1", awb="DLVHI1", ndr=ndr_hi, language="hi")
+    await process_customer_message(s_hi, "क्या मैं ऑनलाइन भुगतान कर सकता हूँ?")
+    assert s_hi.status == "awaiting_confirm"
+    await process_customer_message(s_hi, "हाँ, सही है")
+    assert s_hi.outcome["action"] == "prepaid"
+
+    ndr_ta = {
+        "awb": "DLVTA1",
+        "brand": "Bewakoof",
+        "reason_code": "ADDRESS_ISSUE",
+        "customer": {"preferred_language": "ta"},
+        "address": {"city": "Chennai"},
+    }
+    s_ta = AgentState(conversation_id="ta1", awb="DLVTA1", ndr=ndr_ta, language="ta")
+    await process_customer_message(s_ta, "B-17, Green Park, Hanuman temple அருகில், 600020")
+    assert s_ta.status == "awaiting_confirm"
+    await process_customer_message(s_ta, "ஆம், சரி")
+    assert s_ta.outcome["action"] == "address_update"
+    assert s_ta.outcome["pincode"] == "600020"
+
+
+def test_demo_seed_and_voice_fallback():
+    client = TestClient(app)
+    seed_resp = client.post("/api/demo/seed")
+    assert seed_resp.status_code == 200
+    convs = client.get("/api/conversations").json()
+    assert len(convs) >= 1
+    cid = convs[0]["conversation_id"]
+    voice_resp = client.post(f"/api/conversations/{cid}/voice-fallback")
+    assert voice_resp.status_code == 200
+    assert voice_resp.json()["ok"] is True
