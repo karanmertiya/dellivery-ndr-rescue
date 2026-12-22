@@ -211,6 +211,15 @@ def _extract_slot(text: str) -> str | None:
         return "afternoon"
     if any(k in low for k in ("evening", "shaam", "शाम", "மாலை")):
         return "evening"
+    m = re.search(r"\b(\d{1,2})\s*(am|pm)\b", low)
+    if m:
+        hr = int(m.group(1))
+        ampm = m.group(2)
+        if ampm == "am":
+            return "morning"
+        if hr == 12 or hr < 5:
+            return "afternoon"
+        return "evening"
     return None
 
 
@@ -222,7 +231,7 @@ def _extract_day_offset(text: str) -> int | None:
         return 0
     if any(k in low for k in ("day after", "parso", "परसों", "நாளை மறுநாள்")):
         return 2
-    if any(k in low for k in ("tomorrow", "kal", "कल", "நாளை")):
+    if any(k in low for k in ("tomorrow", "tomorow", "tommoorow", "kal", "कल", "நாளை")):
         return 1
     if "3 day" in low or "3 days" in low:
         return 3

@@ -298,17 +298,19 @@
       if (!text) return;
       input.value = '';
       if (activeTakeover) {
-        await fetch(`/api/conversations/${activeId}/takeover`, {
+        const res = await fetch(`/api/conversations/${activeId}/takeover`, {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
           body: JSON.stringify({human_takeover: true, message: text})
         });
+        if (!res.ok) alert('Failed to send Ops message (session expired on serverless).');
       } else {
-        await fetch(`/api/eval/conversations/${activeId}/messages`, {
+        const res = await fetch(`/api/eval/conversations/${activeId}/messages`, {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
           body: JSON.stringify({text})
         });
+        if (!res.ok) alert('Conversation not found on this serverless instance. Click "+ Seed Demo NDRs" to start fresh.');
       }
       await selectConv(activeId);
       await loadMetrics();
