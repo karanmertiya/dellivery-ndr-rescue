@@ -197,6 +197,56 @@ async def get_metrics() -> dict[str, Any]:
     }
 
 
+@app.post("/api/conversations/{conv_id}/voice-fallback")
+async def voice_fallback(conv_id: str) -> dict[str, Any]:
+    """Bonus: Trigger an automated outbound voice call for non-responders."""
+    s = CONVERSATIONS.get(conv_id)
+    if not s:
+        raise HTTPException(status_code=404, detail="Conversation not found")
+    s.timeline.append({"event": "outbound_voice_call_triggered", "language": s.language})
+    s.messages.append(
+        {
+            "sender": "agent",
+            "text": f"[Voice Call] Automated outbound call placed in {s.language.upper()} for AWB {s.awb}.",
+        }
+    )
+    return {"ok": True, "awb": s.awb, "language": s.language}
+
+
+@app.post("/api/demo/seed")
+async def seed_demo_conversations() -> dict[str, Any]:
+    """Seed sample multilingual NDR conversations for live Ops Console demo."""
+    samples = [
+        ("DLVDEMO101", "Wakefit", "CUSTOMER_NOT_REACHABLE", "hinglish", "Mumbai"),
+        ("DLVDEMO102", "Plum", "ADDRESS_ISSUE", "en", "Bengaluru"),
+        ("DLVDEMO103", "boAt", "COD_NOT_READY", "hi", "Delhi"),
+        ("DLVDEMO104", "Bewakoof", "CUSTOMER_REFUSED", "ta", "Chennai"),
+    ]
+    created = 0
+    for awb, brand, reason, lang, city in samples:
+        if any(c.awb == awb for c in CONVERSATIONS.values()):
+            continue
+        cid = str(uuid.uuid4())
+        ndr = {
+            "awb": awb,
+            "brand": brand,
+            "reason_code": reason,
+            "customer": {"preferred_language": lang},
+            "address": {"city": city},
+        }
+        opener = build_opener(ndr, language=lang)
+        CONVERSATIONS[cid] = AgentState(
+            conversation_id=cid,
+            awb=awb,
+            ndr=ndr,
+            language=lang,
+            messages=[{"sender": "agent", "text": opener}],
+            timeline=[{"event": "ndr_fetched", "awb": awb}, {"event": "opener_sent", "awb": awb}],
+        )
+        created += 1
+    return {"seeded": created}
+
+
 @app.post("/api/webhooks/tms")
 async def tms_webhook(payload: dict[str, Any]) -> dict[str, Any]:
     return {"received": True, "event": payload.get("event", "ndr.created")}

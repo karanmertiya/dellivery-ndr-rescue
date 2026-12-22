@@ -72,6 +72,7 @@
     <div class="brand">
       <span class="brand-badge">LIVE</span>
       <span>Dellivery NDR Rescue — WhatsApp & Ops Console</span>
+      <button class="secondary" onclick="seedDemo()" style="margin-left:8px;">+ Seed Demo NDRs</button>
     </div>
     <div class="metrics" id="metrics">Loading metrics...</div>
   </header>
@@ -101,6 +102,7 @@
         <span id="chatTitle" style="font-weight:600;">Select a conversation</span>
         <div class="chat-actions">
           <button id="remindBtn" class="secondary" onclick="sendReminder()" style="display:none;">Send Reminder</button>
+          <button id="voiceBtn" class="secondary" onclick="triggerVoice()" style="display:none;">Voice Call</button>
           <button id="takeoverBtn" class="warn" onclick="toggleTakeover()" style="display:none;">Take Over</button>
         </div>
       </div>
@@ -162,6 +164,7 @@
       activeTakeover = c.human_takeover;
       document.getElementById('chatTitle').textContent = `${c.awb} — ${c.ndr.brand} (${c.status})`;
       document.getElementById('remindBtn').style.display = 'inline-block';
+      document.getElementById('voiceBtn').style.display = 'inline-block';
       const btn = document.getElementById('takeoverBtn');
       btn.style.display = 'inline-block';
       btn.textContent = activeTakeover ? 'Resume AI' : 'Take Over';
@@ -191,6 +194,18 @@
       if (!activeId) return;
       await fetch(`/api/conversations/${activeId}/remind`, { method: 'POST' });
       selectConv(activeId);
+    }
+
+    async function triggerVoice() {
+      if (!activeId) return;
+      await fetch(`/api/conversations/${activeId}/voice-fallback`, { method: 'POST' });
+      selectConv(activeId);
+    }
+
+    async function seedDemo() {
+      await fetch('/api/demo/seed', { method: 'POST' });
+      await loadConversations();
+      await loadMetrics();
     }
 
     async function sendMessage() {
