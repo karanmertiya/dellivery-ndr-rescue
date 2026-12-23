@@ -25,7 +25,7 @@ _HINGLISH_WORDS = {
 _ABUSE_WORDS = {
     "idiot", "stupid", "nonsense", "scam", "fraud", "cheat", "bakwas", "pagal",
     "chutiya", "bc", "mc", "gali", "gadha", "bewakoof", "harami", "kutta", "fuck",
-    "shit", "bloody", "waste", "useless",
+    "shit", "bloody", "waste", "useless", "bekaar", "dimaag", "worst", "hell",
     "बकवास", "पागल", "बेवकूफ", "धोखा", "फ्रॉड", "बंद करो", "बेकार", "परेशान", "फालतू",
     "பயனற்றவர்கள்", "தொல்லை", "மோசடி", "முட்டாள்",
 }
@@ -225,6 +225,8 @@ def _extract_slot(text: str) -> str | None:
 
 def _extract_day_offset(text: str) -> int | None:
     low = text.lower()
+    if any(k in low for k in ("cricket", "match", "score", "मैच", "மேட்ச்")):
+        return None
     if any(k in low for k in ("today", "आज", "இன்று")) or (
         "aaj" in low and any(k in low for k in ("morning", "afternoon", "evening", "subah", "dopahar", "shaam", "deliver", "bhej", "aa"))
     ):
