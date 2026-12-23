@@ -147,6 +147,7 @@
   <div class="main">
     <div class="sidebar">
       <div class="pane-title">Active NDR Queue</div>
+      <input id="searchBox" placeholder="Search AWB or brand..." oninput="loadConversations()" />
       <div class="filters">
         <select id="filterStatus" onchange="loadConversations()">
           <option value="">All Statuses</option>
@@ -184,6 +185,15 @@
       <div class="messages" id="messages">
         <div class="empty">Select an NDR on the left to inspect or simulate the WhatsApp chat.</div>
       </div>
+      <div id="takeoverBanner" style="display:none;padding:6px 20px;background:rgba(245,158,11,0.14);color:#f59e0b;font-size:12px;font-weight:600;border-top:1px solid var(--border);">
+        Human Takeover Active — Messages sent below will go as Ops Agent
+      </div>
+      <div id="quickReplies" style="padding:8px 20px 0;display:none;gap:6px;flex-wrap:wrap;background:var(--panel);border-top:1px solid var(--border);">
+        <button class="secondary" onclick="quickSend('Tomorrow morning')">Tomorrow morning</button>
+        <button class="secondary" onclick="quickSend('Haan sahi hai')">Haan sahi hai</button>
+        <button class="secondary" onclick="quickSend('Switch to prepaid')">Switch to prepaid</button>
+        <button class="secondary" onclick="quickSend('STOP')">STOP</button>
+      </div>
       <div class="chat-input">
         <input id="msgInput" placeholder="Type customer reply (or Ops message if taken over)..." onkeydown="if(event.key==='Enter')sendMessage()" />
         <button onclick="sendMessage()">Send</button>
@@ -217,11 +227,13 @@
     async function loadConversations() {
       const status = document.getElementById('filterStatus').value;
       const lang = document.getElementById('filterLang').value;
+      const q = (document.getElementById('searchBox')?.value || '').toLowerCase();
       const params = new URLSearchParams();
       if (status) params.set('status', status);
       if (lang) params.set('language', lang);
       const res = await fetch('/api/conversations?' + params.toString());
-      const list = await res.json();
+      let list = await res.json();
+      if (q) list = list.filter(c => c.awb.toLowerCase().includes(q) || (c.brand || '').toLowerCase().includes(q));
       if (!list.length) {
         document.getElementById('convList').innerHTML = '<div class="empty">No conversations yet.<br/>Click "+ Seed Demo NDRs" above.</div>';
         return;
@@ -250,6 +262,8 @@
       const btn = document.getElementById('takeoverBtn');
       btn.style.display = 'inline-block';
       btn.textContent = activeTakeover ? 'Resume AI' : 'Take Over';
+      document.getElementById('takeoverBanner').style.display = activeTakeover ? 'block' : 'none';
+      document.getElementById('quickReplies').style.display = activeTakeover ? 'none' : 'flex';
       document.getElementById('messages').innerHTML = c.messages.map(m => `
         <div class="msg ${m.sender}">
           <div class="sender">${m.sender.toUpperCase()}</div>
@@ -306,6 +320,11 @@
       }
       await loadConversations();
       await loadMetrics();
+    }
+
+    async function quickSend(text) {
+      document.getElementById('msgInput').value = text;
+      await sendMessage();
     }
 
     async function sendMessage() {
