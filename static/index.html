@@ -137,6 +137,7 @@
         <div class="brand-sub">WhatsApp AI Agent &amp; Ops Console</div>
       </div>
       <button class="secondary" onclick="seedDemo()" style="margin-left:10px;">+ Seed Demo NDRs</button>
+      <button class="secondary" onclick="syncTMS()">Sync TMS</button>
     </div>
     <div class="header-right">
       <div class="metrics" id="metrics"></div>
@@ -287,6 +288,22 @@
 
     async function seedDemo() {
       await fetch('/api/demo/seed', { method: 'POST' });
+      await loadConversations();
+      await loadMetrics();
+    }
+
+    async function syncTMS() {
+      const key = prompt('Enter your TMS Sandbox API key:');
+      if (!key || !key.trim()) return;
+      const res = await fetch('/api/tms/sync', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({tms_api_key: key.trim(), limit: 10})
+      });
+      if (!res.ok) {
+        alert('TMS sync failed. Check your API key.');
+        return;
+      }
       await loadConversations();
       await loadMetrics();
     }

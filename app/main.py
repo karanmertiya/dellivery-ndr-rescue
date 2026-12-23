@@ -44,6 +44,11 @@ class TakeoverRequest(BaseModel):
     message: str | None = None
 
 
+class TMSSyncRequest(BaseModel):
+    tms_api_key: str
+    limit: int = 10
+
+
 @app.get("/health")
 async def health() -> dict[str, str]:
     return {"status": "ok"}
@@ -245,6 +250,37 @@ async def seed_demo_conversations() -> dict[str, Any]:
         )
         created += 1
     return {"seeded": created}
+
+
+@app.post("/api/tms/sync")
+async def sync_from_tms(req: TMSSyncRequest) -> dict[str, Any]:
+    """Poll open NDRs from the TMS sandbox and seed them into the Ops Console."""
+    client = TMSClient(base_url=TMS_BASE_URL, api_key=req.tms_api_key)
+    synced = 0
+    try:
+        async for ndr in client.iter_all_ndrs(status="open", per_page=50):
+            awb = ndr.get("awb")
+            if not awb or any(c.awb == awb for c in CONVERSATIONS.values()):
+                continue
+            cid = str(uuid.uuid4())
+            lang = ndr.get("customer", {}).get("preferred_language") or "en"
+            opener = build_opener(ndr, language=lang)
+            CONVERSATIONS[cid] = AgentState(
+                conversation_id=cid,
+                awb=awb,
+                ndr=ndr,
+                language=lang,
+                messages=[{"sender": "agent", "text": opener}],
+                timeline=[{"event": "ndr_fetched", "awb": awb}, {"event": "opener_sent", "awb": awb}],
+            )
+            TMS_CLIENTS[cid] = client
+            synced += 1
+            if synced >= req.limit:
+                break
+    except Exception as exc:
+        await client.close()
+        raise HTTPException(status_code=502, detail=f"TMS sync failed: {exc}") from exc
+    return {"synced": synced}
 
 
 @app.post("/api/webhooks/tms")
