@@ -138,6 +138,7 @@
       </div>
       <button class="secondary" onclick="seedDemo()" style="margin-left:10px;">+ Seed Demo NDRs</button>
       <button class="secondary" onclick="syncTMS()">Sync TMS</button>
+      <button class="secondary" onclick="checkPinUI()">Check Pincode</button>
     </div>
     <div class="header-right">
       <div class="metrics" id="metrics"></div>
@@ -306,6 +307,14 @@
       await loadMetrics();
     }
 
+    async function checkPinUI() {
+      const pin = prompt('Enter 6-digit pincode to check serviceability:');
+      if (!pin || !pin.trim()) return;
+      const res = await fetch('/api/pincodes/' + encodeURIComponent(pin.trim()));
+      const data = await res.json();
+      alert(`Pincode ${data.pincode}: ${data.serviceable ? 'Serviceable' : 'Not serviceable'}`);
+    }
+
     async function syncTMS() {
       const key = prompt('Enter your TMS Sandbox API key:');
       if (!key || !key.trim()) return;
@@ -320,6 +329,14 @@
       }
       await loadConversations();
       await loadMetrics();
+    }
+
+    async function checkPinUI() {
+      const pin = prompt('Enter 6-digit pincode to check serviceability:');
+      if (!pin || !pin.trim()) return;
+      const res = await fetch('/api/pincodes/' + encodeURIComponent(pin.trim()));
+      const data = await res.json();
+      alert(`Pincode ${data.pincode}: ${data.serviceable ? 'Serviceable' : 'Not serviceable'}`);
     }
 
     async function quickSend(text) {
