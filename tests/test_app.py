@@ -125,3 +125,25 @@ def test_demo_seed_and_voice_fallback():
     voice_resp = client.post(f"/api/conversations/{cid}/voice-fallback")
     assert voice_resp.status_code == 200
     assert voice_resp.json()["ok"] is True
+
+
+@pytest.mark.asyncio
+async def test_tms_client_rate_limit_429():
+    calls = {"count": 0}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls["count"] += 1
+        if calls["count"] == 1:
+            return httpx.Response(429, headers={"Retry-After": "0.1"})
+        return httpx.Response(200, json={"serviceable": True})
+
+    client = TMSClient(
+        "https://mock.tms",
+        "test-key",
+        max_retries=2,
+        transport=httpx.MockTransport(handler),
+    )
+    res = await client.check_pincode("560038")
+    await client.close()
+    assert res["serviceable"] is True
+    assert calls["count"] == 2
