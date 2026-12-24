@@ -1,17 +1,21 @@
 from __future__ import annotations
 
+import json
+import logging
 import os
+import time
 import uuid
 from pathlib import Path
 from typing import Any
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from app.agent import AgentState, build_opener, build_reminder, process_customer_message
+from app.brand_config import BRAND_CONFIGS
 from app.tms_client import TMSClient
 
 load_dotenv()
@@ -20,6 +24,27 @@ TMS_BASE_URL = os.getenv("TMS_BASE_URL", "https://d2fx6o52qv8n2b.cloudfront.net"
 ENABLE_EVAL_HOOKS = os.getenv("ENABLE_EVAL_HOOKS", "true").lower() in ("1", "true", "yes")
 
 app = FastAPI(title="Dellivery NDR Rescue", version="0.1.0")
+logger = logging.getLogger("dellivery")
+
+
+@app.middleware("http")
+async def log_requests(request: Request, call_next: Any) -> Any:
+    req_id = str(uuid.uuid4())[:8]
+    start = time.monotonic()
+    response = await call_next(request)
+    duration_ms = round((time.monotonic() - start) * 1000, 1)
+    logger.info(
+        json.dumps(
+            {
+                "request_id": req_id,
+                "method": request.method,
+                "path": request.url.path,
+                "status": response.status_code,
+                "duration_ms": duration_ms,
+            }
+        )
+    )
+    return response
 
 # In-memory store for pilot conversations & per-conversation TMS clients
 CONVERSATIONS: dict[str, AgentState] = {}
@@ -281,6 +306,29 @@ async def sync_from_tms(req: TMSSyncRequest) -> dict[str, Any]:
         await client.close()
         raise HTTPException(status_code=502, detail=f"TMS sync failed: {exc}") from exc
     return {"synced": synced}
+
+
+@app.get("/api/brands")
+async def list_brands() -> dict[str, Any]:
+    return {
+        name: {
+            "tone": cfg.tone,
+            "allowed_actions": list(cfg.allowed_actions),
+            "languages": list(cfg.languages),
+        }
+        for name, cfg in BRAND_CONFIGS.items()
+    }
+
+
+@app.get("/api/pincodes/{pincode}")
+async def check_pincode_serviceability(pincode: str, tms_api_key: str = "") -> dict[str, Any]:
+    if not tms_api_key:
+        return {"pincode": pincode, "serviceable": len(pincode) == 6 and pincode.isdigit()}
+    client = TMSClient(base_url=TMS_BASE_URL, api_key=tms_api_key)
+    try:
+        return await client.check_pincode(pincode)
+    finally:
+        await client.close()
 
 
 @app.post("/api/webhooks/tms")
