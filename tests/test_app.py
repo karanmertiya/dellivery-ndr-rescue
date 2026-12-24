@@ -147,3 +147,12 @@ async def test_tms_client_rate_limit_429():
     await client.close()
     assert res["serviceable"] is True
     assert calls["count"] == 2
+
+
+def test_brand_config_defaults():
+    from app.brand_config import get_brand_config
+
+    cfg = get_brand_config("Wakefit")
+    assert "reattempt" in cfg.allowed_actions
+    assert cfg.allow_discounts is False
+    assert cfg.allow_refunds is False

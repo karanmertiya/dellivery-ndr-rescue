@@ -413,7 +413,10 @@ async def process_customer_message(
         return [sanitize_agent_reply(_localized_confirm_prompt(state.pending_action, lang))]
 
     # 6. Prepaid switch
+    cfg = get_brand_config(state.ndr.get("brand"))
     if _PREPAID_RE.search(customer_text):
+        if "prepaid" not in cfg.allowed_actions:
+            return ["Prepaid switch is not enabled for this brand. Please choose a re-attempt slot or RTO."]
         state.pending_action = {"action": "prepaid"}
         state.status = "awaiting_confirm"
         return [sanitize_agent_reply(_localized_confirm_prompt(state.pending_action, lang))]
