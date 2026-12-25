@@ -16,6 +16,7 @@ from pydantic import BaseModel
 
 from app.agent import AgentState, build_opener, build_reminder, process_customer_message
 from app.brand_config import BRAND_CONFIGS
+from app.safety import mask_pii
 from app.tms_client import TMSClient
 
 load_dotenv()
@@ -329,6 +330,25 @@ async def check_pincode_serviceability(pincode: str, tms_api_key: str = "") -> d
         return await client.check_pincode(pincode)
     finally:
         await client.close()
+
+
+@app.get("/api/audit/export")
+async def export_audit_log() -> list[dict[str, Any]]:
+    """Export PII-masked conversation audit logs and timelines for compliance."""
+    return [
+        {
+            "conversation_id": s.conversation_id,
+            "awb": s.awb,
+            "brand": s.ndr.get("brand"),
+            "status": s.status,
+            "outcome": s.outcome,
+            "messages": [
+                {"sender": m["sender"], "text": mask_pii(m["text"])} for m in s.messages
+            ],
+            "timeline": s.timeline,
+        }
+        for s in CONVERSATIONS.values()
+    ]
 
 
 @app.post("/api/webhooks/tms")
