@@ -139,6 +139,7 @@
       <button class="secondary" onclick="seedDemo()" style="margin-left:10px;">+ Seed Demo NDRs</button>
       <button class="secondary" onclick="syncTMS()">Sync TMS</button>
       <button class="secondary" onclick="checkPinUI()">Check Pincode</button>
+      <button class="secondary" onclick="viewBrands()">Brand Policies</button>
     </div>
     <div class="header-right">
       <div class="metrics" id="metrics"></div>
@@ -315,6 +316,15 @@
       alert(`Pincode ${data.pincode}: ${data.serviceable ? 'Serviceable' : 'Not serviceable'}`);
     }
 
+    async function viewBrands() {
+      const res = await fetch('/api/brands');
+      const brands = await res.json();
+      const summary = Object.entries(brands)
+        .map(([k, v]) => `${k}: ${v.allowed_actions.join(', ')} (${v.tone})`)
+        .join('\n');
+      alert('Brand Policies:\n\n' + summary);
+    }
+
     async function syncTMS() {
       const key = prompt('Enter your TMS Sandbox API key:');
       if (!key || !key.trim()) return;
@@ -337,6 +347,15 @@
       const res = await fetch('/api/pincodes/' + encodeURIComponent(pin.trim()));
       const data = await res.json();
       alert(`Pincode ${data.pincode}: ${data.serviceable ? 'Serviceable' : 'Not serviceable'}`);
+    }
+
+    async function viewBrands() {
+      const res = await fetch('/api/brands');
+      const brands = await res.json();
+      const summary = Object.entries(brands)
+        .map(([k, v]) => `${k}: ${v.allowed_actions.join(', ')} (${v.tone})`)
+        .join('\n');
+      alert('Brand Policies:\n\n' + summary);
     }
 
     async function quickSend(text) {
