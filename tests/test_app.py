@@ -156,3 +156,14 @@ def test_brand_config_defaults():
     assert "reattempt" in cfg.allowed_actions
     assert cfg.allow_discounts is False
     assert cfg.allow_refunds is False
+
+
+def test_audit_export_and_brands_endpoint():
+    client = TestClient(app)
+    brands = client.get("/api/brands")
+    assert brands.status_code == 200
+    assert "Wakefit" in brands.json()
+
+    audit = client.get("/api/audit/export")
+    assert audit.status_code == 200
+    assert isinstance(audit.json(), list)
