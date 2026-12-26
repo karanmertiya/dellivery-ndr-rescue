@@ -167,3 +167,12 @@ def test_audit_export_and_brands_endpoint():
     audit = client.get("/api/audit/export")
     assert audit.status_code == 200
     assert isinstance(audit.json(), list)
+
+
+def test_metrics_endpoint_fields():
+    client = TestClient(app)
+    resp = client.get("/api/metrics")
+    assert resp.status_code == 200
+    data = resp.json()
+    for key in ("contacted", "resolved", "rescued", "rescued_pct", "opted_out", "avg_cost_inr"):
+        assert key in data
