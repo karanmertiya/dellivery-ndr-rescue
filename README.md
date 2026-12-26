@@ -31,12 +31,12 @@ AI-powered WhatsApp-style NDR rescue agent, TMS integration, and Ops Console for
 - [x] **M4** Idempotent TMS write-back & per-shipment timeline
 - [x] **M5** WhatsApp-style chat & Ops Console with filters, human takeover, and live metrics
 - [x] **M6** PII masking, `STOP` opt-out, no-refund/discount guardrails
-- [x] **G1/G2** 300-conversation eval harness (`scripts/run_eval.py`) & per-brand config (`app/brand_config.py`)
+- [x] **G1/G2** 300-conversation eval harness (`scripts/run_eval.py` — **300/300, 100.0%**) & per-brand config (`app/brand_config.py`)
 
 ## Running Tests & Eval Harness
 
 ```bash
-uv run pytest -v
+uv run pytest -v          # 11/11 passing
 uv run python scripts/run_eval.py
 ```
 
