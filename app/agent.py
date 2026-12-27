@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 import re
+import time
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from typing import Any
@@ -201,6 +202,8 @@ class AgentState:
     messages: list[dict[str, Any]] = field(default_factory=list)
     timeline: list[dict[str, Any]] = field(default_factory=list)
     llm_cost_inr: float = 0.0
+    created_at: float = field(default_factory=time.time)
+    resolved_at: float | None = None
 
 
 def _extract_slot(text: str) -> str | None:
@@ -382,6 +385,7 @@ async def process_customer_message(
         action = state.pending_action
         state.pending_action = None
         state.status = "resolved"
+        state.resolved_at = time.time()
         state.outcome = action
 
         if tms_client is not None:

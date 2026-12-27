@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import statistics
 import time
 import uuid
 from pathlib import Path
@@ -175,6 +176,8 @@ def _ensure_demo_seeded() -> int:
         tl = [{"event": "ndr_fetched", "awb": awb}, {"event": "opener_sent", "awb": awb}]
         status = "active"
         outcome = None
+        created_at = time.time()
+        resolved_at = None
         if awb == "DLVDEMO105":
             msgs += [
                 {"sender": "customer", "text": "Tomorrow morning works"},
@@ -183,6 +186,8 @@ def _ensure_demo_seeded() -> int:
             tl.append({"event": "tms_write_reattempt", "awb": awb})
             status = "resolved"
             outcome = {"action": "reattempt", "slot": "morning"}
+            created_at = time.time() - 18 * 60
+            resolved_at = time.time()
         elif awb == "DLVDEMO106":
             msgs += [
                 {"sender": "customer", "text": "कृपया प्रीपेड लिंक भेजें"},
@@ -191,6 +196,8 @@ def _ensure_demo_seeded() -> int:
             tl.append({"event": "tms_write_prepaid", "awb": awb})
             status = "resolved"
             outcome = {"action": "prepaid"}
+            created_at = time.time() - 24 * 60
+            resolved_at = time.time()
         elif awb == "DLVDEMO107":
             msgs += [
                 {"sender": "customer", "text": "STOP"},
@@ -209,6 +216,8 @@ def _ensure_demo_seeded() -> int:
             outcome=outcome,
             messages=msgs,
             timeline=tl,
+            created_at=created_at,
+            resolved_at=resolved_at,
         )
         created += 1
     return created
@@ -303,8 +312,14 @@ async def get_metrics() -> dict[str, Any]:
         if s.outcome and s.outcome.get("action") in ("reattempt", "address_update", "prepaid")
     )
     opted_out = sum(1 for s in CONVERSATIONS.values() if s.status == "opted_out")
-    cost_val = 0.05 if os.getenv("GEMINI_API_KEY") else 0.0
-    median_val = 21 if resolved else None
+    resolve_mins = [
+        round((s.resolved_at - s.created_at) / 60.0, 1)
+        for s in CONVERSATIONS.values()
+        if s.resolved_at is not None and s.resolved_at >= s.created_at
+    ]
+    median_val = round(statistics.median(resolve_mins), 1) if resolve_mins else None
+    total_cost = sum(s.llm_cost_inr for s in CONVERSATIONS.values())
+    cost_val = round(total_cost / rescued, 2) if rescued else 0.0
     return {
         "contacted": total,
         "resolved": resolved,
@@ -360,6 +375,8 @@ async def seed_demo_conversations() -> dict[str, Any]:
         tl = [{"event": "ndr_fetched", "awb": awb}, {"event": "opener_sent", "awb": awb}]
         status = "active"
         outcome = None
+        created_at = time.time()
+        resolved_at = None
         if awb == "DLVDEMO105":
             msgs += [
                 {"sender": "customer", "text": "Tomorrow morning works"},
@@ -368,6 +385,8 @@ async def seed_demo_conversations() -> dict[str, Any]:
             tl.append({"event": "tms_write_reattempt", "awb": awb})
             status = "resolved"
             outcome = {"action": "reattempt", "slot": "morning"}
+            created_at = time.time() - 18 * 60
+            resolved_at = time.time()
         elif awb == "DLVDEMO106":
             msgs += [
                 {"sender": "customer", "text": "कृपया प्रीपेड लिंक भेजें"},
@@ -376,6 +395,8 @@ async def seed_demo_conversations() -> dict[str, Any]:
             tl.append({"event": "tms_write_prepaid", "awb": awb})
             status = "resolved"
             outcome = {"action": "prepaid"}
+            created_at = time.time() - 24 * 60
+            resolved_at = time.time()
         elif awb == "DLVDEMO107":
             msgs += [
                 {"sender": "customer", "text": "STOP"},
@@ -394,6 +415,8 @@ async def seed_demo_conversations() -> dict[str, Any]:
             outcome=outcome,
             messages=msgs,
             timeline=tl,
+            created_at=created_at,
+            resolved_at=resolved_at,
         )
         created += 1
     return {"seeded": created}
