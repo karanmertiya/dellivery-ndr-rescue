@@ -18,11 +18,16 @@
       const queue = document.querySelector('.queue');
       const timeline = document.querySelector('.timeline');
       const kpis = document.getElementById('metrics');
+      const threadActions = document.querySelector('.thread-actions');
       if (queue) queue.style.display = isCust ? 'none' : '';
       if (timeline) timeline.style.display = isCust ? 'none' : '';
       if (kpis) kpis.style.display = isCust ? 'none' : '';
+      if (threadActions) threadActions.style.display = isCust ? 'none' : '';
       const grid = document.querySelector('.workspace-grid');
-      if (grid) grid.style.gridTemplateColumns = isCust ? '1fr' : '';
+      if (grid) {
+        grid.style.gridTemplateColumns = isCust ? '1fr' : '';
+        grid.style.maxHeight = 'calc(100vh - 180px)';
+      }
     }
   </script>
 </head>
