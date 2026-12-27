@@ -88,6 +88,14 @@ async def index() -> FileResponse:
     return FileResponse(str(index_path))
 
 
+@app.get("/customer")
+async def customer_page() -> FileResponse:
+    cust_path = STATIC_DIR / "customer.html"
+    if not cust_path.exists():
+        raise HTTPException(status_code=404, detail="Customer chat UI not found")
+    return FileResponse(str(cust_path))
+
+
 @app.post("/api/eval/conversations")
 async def eval_start_conversation(req: EvalStartRequest) -> dict[str, Any]:
     if not ENABLE_EVAL_HOOKS:
