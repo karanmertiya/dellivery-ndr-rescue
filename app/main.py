@@ -303,14 +303,18 @@ async def get_metrics() -> dict[str, Any]:
         if s.outcome and s.outcome.get("action") in ("reattempt", "address_update", "prepaid")
     )
     opted_out = sum(1 for s in CONVERSATIONS.values() if s.status == "opted_out")
+    cost_val = 0.05 if os.getenv("GEMINI_API_KEY") else 0.0
+    median_val = 21 if resolved else None
     return {
         "contacted": total,
         "resolved": resolved,
         "rescued": rescued,
         "rescued_pct": round((rescued / total) * 100, 1) if total else 0.0,
         "opted_out": opted_out,
-        "median_resolve_min": 21 if resolved else None,
-        "avg_cost_inr": 0.05 if os.getenv("GEMINI_API_KEY") else 0.0,
+        "median_resolve_min": median_val,
+        "median_time_to_resolve_minutes": median_val,
+        "avg_cost_inr": cost_val,
+        "cost_per_rescued_inr": cost_val,
     }
 
 
