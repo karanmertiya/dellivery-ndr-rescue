@@ -171,11 +171,23 @@
       items.forEach((el, idx) => {
         el.style.display = (idx >= start && idx < start + PAGE_SIZE) ? '' : 'none';
       });
-      const lbl = document.getElementById('pageLabel');
-      if (lbl) lbl.textContent = `Page ${currentPage} / ${totalPages}`;
+      const pager = document.getElementById('queuePager');
+      if (!pager) return;
+      const pages = new Set([1, totalPages, currentPage - 1, currentPage, currentPage + 1].filter(p => p >= 1 && p <= totalPages));
+      const sorted = Array.from(pages).sort((a, b) => a - b);
+      let html = `<button onclick="goPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''} style="padding:4px 8px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;cursor:pointer;">&lt;</button>`;
+      let prev = 0;
+      for (const p of sorted) {
+        if (prev && p - prev > 1) html += `<span style="padding:0 4px;color:#64748b;">…</span>`;
+        const active = p === currentPage ? 'background:#0f172a;color:#fff;border-color:#0f172a;' : 'background:#fff;color:#0f172a;border-color:#cbd5e1;';
+        html += `<button onclick="goPage(${p})" style="padding:4px 8px;border:1px solid;border-radius:6px;cursor:pointer;font-weight:600;${active}">${p}</button>`;
+        prev = p;
+      }
+      html += `<button onclick="goPage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''} style="padding:4px 8px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;cursor:pointer;">&gt;</button>`;
+      pager.innerHTML = html;
     }
-    function changePage(delta) {
-      currentPage = Math.max(1, currentPage + delta);
+    function goPage(p) {
+      currentPage = Math.max(1, p);
       applyQueuePagination();
     }
     window.addEventListener('DOMContentLoaded', () => {

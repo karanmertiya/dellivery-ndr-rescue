@@ -151,31 +151,19 @@ async def eval_send_message(conv_id: str, req: MessageRequest) -> dict[str, Any]
 def _ensure_demo_seeded() -> int:
     if CONVERSATIONS:
         return 0
+    brands = ["Wakefit", "Plum", "boAt", "Bewakoof", "Mamaearth", "Sugar Cosmetics"]
+    reasons = ["CUSTOMER_NOT_REACHABLE", "ADDRESS_ISSUE", "COD_NOT_READY", "CUSTOMER_REFUSED", "FUTURE_DELIVERY_REQUESTED"]
+    langs = ["hinglish", "en", "hi", "ta"]
+    cities = ["Mumbai", "Bengaluru", "Delhi", "Chennai", "Pune", "Lucknow", "Jaipur", "Hyderabad"]
     samples = [
-        ("DLVDEMO101", "Wakefit", "CUSTOMER_NOT_REACHABLE", "hinglish", "Mumbai"),
-        ("DLVDEMO102", "Plum", "ADDRESS_ISSUE", "en", "Bengaluru"),
-        ("DLVDEMO103", "boAt", "COD_NOT_READY", "hi", "Delhi"),
-        ("DLVDEMO104", "Bewakoof", "CUSTOMER_REFUSED", "ta", "Chennai"),
-        ("DLVDEMO105", "Mamaearth", "FUTURE_DELIVERY_REQUESTED", "en", "Pune"),
-        ("DLVDEMO106", "Sugar Cosmetics", "CUSTOMER_NOT_REACHABLE", "hi", "Lucknow"),
-        ("DLVDEMO107", "Wakefit", "ADDRESS_ISSUE", "hinglish", "Jaipur"),
-        ("DLVDEMO108", "boAt", "COD_NOT_READY", "ta", "Coimbatore"),
-        ("DLVDEMO109", "Plum", "CUSTOMER_NOT_REACHABLE", "en", "Hyderabad"),
-        ("DLVDEMO110", "Bewakoof", "ADDRESS_ISSUE", "hi", "Patna"),
-        ("DLVDEMO111", "Mamaearth", "COD_NOT_READY", "hinglish", "Chandigarh"),
-        ("DLVDEMO112", "Sugar Cosmetics", "CUSTOMER_REFUSED", "en", "Kolkata"),
-        ("DLVDEMO113", "Wakefit", "FUTURE_DELIVERY_REQUESTED", "ta", "Madurai"),
-        ("DLVDEMO114", "boAt", "CUSTOMER_NOT_REACHABLE", "hinglish", "Noida"),
-        ("DLVDEMO115", "Plum", "ADDRESS_ISSUE", "en", "Bengaluru"),
-        ("DLVDEMO116", "Bewakoof", "COD_NOT_READY", "hi", "Indore"),
-        ("DLVDEMO117", "Mamaearth", "CUSTOMER_NOT_REACHABLE", "ta", "Chennai"),
-        ("DLVDEMO118", "Sugar Cosmetics", "ADDRESS_ISSUE", "hinglish", "Pune"),
-        ("DLVDEMO119", "Wakefit", "CUSTOMER_REFUSED", "en", "Mumbai"),
-        ("DLVDEMO120", "boAt", "FUTURE_DELIVERY_REQUESTED", "hi", "Kanpur"),
-        ("DLVDEMO121", "Plum", "CUSTOMER_NOT_REACHABLE", "hinglish", "Gurugram"),
-        ("DLVDEMO122", "Bewakoof", "ADDRESS_ISSUE", "ta", "Trichy"),
-        ("DLVDEMO123", "Mamaearth", "COD_NOT_READY", "en", "Ahmedabad"),
-        ("DLVDEMO124", "Sugar Cosmetics", "CUSTOMER_NOT_REACHABLE", "hi", "Bhopal"),
+        (
+            f"DLVDEMO{i + 1:03d}",
+            brands[i % len(brands)],
+            reasons[i % len(reasons)],
+            langs[i % len(langs)],
+            cities[i % len(cities)],
+        )
+        for i in range(300)
     ]
     created = 0
     for awb, brand, reason, lang, city in samples:
