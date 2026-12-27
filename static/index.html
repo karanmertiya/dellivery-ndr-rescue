@@ -6,90 +6,98 @@
   <title>Dellivery NDR Rescue — Ops Console</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #090d16;
-      --panel: #0f1623;
-      --card: #161f30;
-      --card-hover: #1c283d;
-      --border: #233044;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --emerald: #10b981;
-      --emerald-dim: rgba(16, 185, 129, 0.14);
-      --sky: #38bdf8;
-      --amber: #f59e0b;
-      --rose: #f43f5e;
-      --wa-bg: #0b141a;
-      --wa-in: #202c33;
-      --wa-out: #005c4b;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --emerald: #059669;
+      --emerald-light: #ecfdf5;
+      --sky: #0284c7;
+      --amber: #d97706;
+      --amber-light: #fffbeb;
+      --rose: #e11d48;
+      --wa-bg: #efeae2;
+      --wa-in: #ffffff;
+      --wa-out: #d9fdd3;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
     }
-    * { box-sizing: border-box; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
 
-    /* Top Bar */
+    /* Header */
     header {
-      background: var(--panel); padding: 14px 24px; display: flex; justify-content: space-between;
+      background: var(--surface); padding: 14px 24px; display: flex; justify-content: space-between;
       align-items: center; border-bottom: 1px solid var(--border); gap: 16px; flex-wrap: wrap;
+      box-shadow: var(--shadow); z-index: 10;
     }
     .brand { display: flex; align-items: center; gap: 12px; }
     .logo {
-      width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, #10b981, #059669);
-      display: grid; place-items: center; font-weight: 800; color: #022c22; font-size: 16px;
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      display: grid; place-items: center; font-weight: 700; color: #ffffff; font-size: 18px;
+      box-shadow: 0 2px 6px rgba(5, 150, 105, 0.25);
     }
-    .brand-title { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
-    .brand-sub { font-size: 11px; color: var(--muted); }
-    .header-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-    .metrics { display: flex; gap: 8px; flex-wrap: wrap; }
+    .brand-title { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; color: var(--text); }
+    .brand-sub { font-size: 12px; color: var(--muted); }
+    .toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* Metrics */
+    .metrics { display: flex; gap: 10px; flex-wrap: wrap; }
     .metric {
-      background: var(--card); padding: 7px 14px; border-radius: 10px; border: 1px solid var(--border);
-      display: flex; flex-direction: column; min-width: 88px;
+      background: var(--surface-alt); padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border);
+      display: flex; flex-direction: column; min-width: 92px;
     }
-    .metric span { font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
-    .metric strong { font-size: 15px; color: var(--text); margin-top: 2px; }
+    .metric span { font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .metric strong { font-size: 16px; font-weight: 700; color: var(--text); margin-top: 2px; }
+    .metric.highlight { background: var(--emerald-light); border-color: #a7f3d0; }
     .metric.highlight strong { color: var(--emerald); }
 
     /* Buttons & Inputs */
     button {
-      background: var(--emerald); color: #022c22; border: none; padding: 8px 14px;
+      background: var(--emerald); color: #ffffff; border: none; padding: 8px 14px;
       border-radius: 8px; cursor: pointer; font-size: 12.5px; font-weight: 600; transition: all 0.15s ease;
     }
-    button:hover { filter: brightness(1.08); transform: translateY(-1px); }
-    button.secondary { background: var(--card); color: var(--text); border: 1px solid var(--border); }
-    button.secondary:hover { background: var(--card-hover); border-color: var(--sky); }
-    button.warn { background: rgba(245, 158, 11, 0.16); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.35); }
+    button:hover { background: #047857; transform: translateY(-1px); }
+    button.secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+    button.secondary:hover { background: var(--surface-alt); border-color: #cbd5e1; }
+    button.warn { background: var(--amber-light); color: var(--amber); border: 1px solid #fde68a; }
+    button.warn:hover { background: #fef3c7; }
     select, input {
-      background: var(--bg); color: var(--text); border: 1px solid var(--border);
-      padding: 8px 11px; border-radius: 8px; font-size: 12.5px; outline: none; transition: border-color 0.15s;
+      background: var(--surface); color: var(--text); border: 1px solid var(--border);
+      padding: 8px 11px; border-radius: 8px; font-size: 13px; outline: none; transition: border-color 0.15s;
     }
-    select:focus, input:focus { border-color: var(--sky); }
+    select:focus, input:focus { border-color: var(--emerald); box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.1); }
 
     /* 3-Column Layout */
-    .main { display: grid; grid-template-columns: 330px 1fr 290px; flex: 1; overflow: hidden; }
+    .main { display: grid; grid-template-columns: 320px 1fr 290px; flex: 1; overflow: hidden; }
     .sidebar, .timeline-pane {
-      background: var(--panel); border-right: 1px solid var(--border);
+      background: var(--surface); border-right: 1px solid var(--border);
       overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px;
     }
     .timeline-pane { border-right: none; border-left: 1px solid var(--border); }
     .pane-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
     .filters { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
-    /* Conversation Cards */
+    /* Queue Cards */
     .conv-item {
-      padding: 12px 14px; border-radius: 12px; background: var(--card); cursor: pointer;
-      border: 1px solid var(--border); transition: all 0.15s ease;
+      padding: 12px 14px; border-radius: 12px; background: var(--surface); cursor: pointer;
+      border: 1px solid var(--border); transition: all 0.15s ease; box-shadow: var(--shadow);
     }
-    .conv-item:hover { background: var(--card-hover); border-color: #334155; }
-    .conv-item.active { border-color: var(--emerald); background: var(--emerald-dim); }
+    .conv-item:hover { border-color: #cbd5e1; background: var(--surface-alt); }
+    .conv-item.active { border-color: var(--emerald); background: var(--emerald-light); }
     .conv-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-    .awb { font-weight: 600; font-size: 13.5px; }
+    .awb { font-weight: 700; font-size: 13.5px; color: var(--text); }
     .pill {
-      font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
-      background: var(--bg); color: var(--sky); border: 1px solid var(--border); text-transform: uppercase;
+      font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      background: var(--surface-alt); color: var(--sky); border: 1px solid var(--border); text-transform: uppercase;
     }
-    .conv-meta { font-size: 11.5px; color: var(--muted); }
-    .status-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; background: var(--sky); }
+    .conv-meta { font-size: 12px; color: var(--muted); }
+    .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--sky); }
     .status-resolved .status-dot { background: var(--emerald); }
     .status-opted_out .status-dot { background: var(--rose); }
     .status-awaiting_confirm .status-dot { background: var(--amber); }
@@ -97,33 +105,37 @@
     /* WhatsApp Chat Area */
     .chat-pane {
       display: flex; flex-direction: column; background: var(--wa-bg);
-      background-image: radial-gradient(rgba(255,255,255,0.03) 1px, transparent 1px);
-      background-size: 22px 22px;
+      background-image: radial-gradient(rgba(15, 23, 42, 0.05) 1px, transparent 1px);
+      background-size: 20px 20px;
     }
     .chat-header {
-      padding: 14px 20px; background: var(--panel); border-bottom: 1px solid var(--border);
+      padding: 14px 20px; background: var(--surface); border-bottom: 1px solid var(--border);
       display: flex; justify-content: space-between; align-items: center; gap: 12px;
     }
     .chat-actions { display: flex; gap: 8px; }
     .messages { flex: 1; padding: 20px 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
     .msg {
-      max-width: 70%; padding: 10px 14px; border-radius: 14px; font-size: 13.5px;
-      line-height: 1.5; box-shadow: 0 2px 6px rgba(0,0,0,0.28);
+      max-width: 72%; padding: 10px 14px; border-radius: 14px; font-size: 13.5px;
+      line-height: 1.5; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08); color: var(--text);
     }
     .msg.agent { align-self: flex-start; background: var(--wa-in); border-top-left-radius: 4px; }
-    .msg.ops { align-self: flex-start; background: #1e3a5f; border-top-left-radius: 4px; border: 1px solid rgba(56,189,248,0.25); }
+    .msg.ops { align-self: flex-start; background: #e0f2fe; border-top-left-radius: 4px; border: 1px solid #bae6fd; }
     .msg.customer { align-self: flex-end; background: var(--wa-out); border-top-right-radius: 4px; }
-    .msg .sender { font-size: 10px; font-weight: 700; color: #94a3b8; margin-bottom: 4px; letter-spacing: 0.05em; }
+    .msg .sender { font-size: 10px; font-weight: 700; color: var(--muted); margin-bottom: 4px; letter-spacing: 0.05em; }
+    .quick-bar {
+      padding: 10px 20px 0; display: none; gap: 6px; flex-wrap: wrap;
+      background: var(--surface); border-top: 1px solid var(--border);
+    }
     .chat-input {
-      padding: 14px 20px; background: var(--panel); display: flex; gap: 10px;
+      padding: 12px 20px; background: var(--surface); display: flex; gap: 10px;
       border-top: 1px solid var(--border); align-items: center;
     }
     .chat-input input { flex: 1; padding: 10px 14px; }
 
     /* Timeline */
     .timeline-item {
-      font-size: 12px; padding: 10px 12px; background: var(--card); border-radius: 10px;
-      border: 1px solid var(--border); border-left: 3px solid var(--emerald);
+      font-size: 12px; font-weight: 500; padding: 10px 12px; background: var(--surface-alt);
+      border-radius: 8px; border: 1px solid var(--border); border-left: 3px solid var(--emerald);
     }
     .empty { color: var(--muted); font-size: 13px; text-align: center; margin-top: 48px; }
   </style>
@@ -134,17 +146,16 @@
       <div class="logo">D</div>
       <div>
         <div class="brand-title">Dellivery NDR Rescue</div>
-        <div class="brand-sub">WhatsApp AI Agent &amp; Ops Console</div>
+        <div class="brand-sub">WhatsApp AI Agent &amp; Operations Console</div>
       </div>
-      <button class="secondary" onclick="seedDemo()" style="margin-left:10px;">+ Seed Demo NDRs</button>
+    </div>
+    <div class="toolbar">
       <button class="secondary" onclick="syncTMS()">Sync TMS</button>
       <button class="secondary" onclick="checkPinUI()">Check Pincode</button>
       <button class="secondary" onclick="viewBrands()">Brand Policies</button>
       <button class="secondary" onclick="window.open('/api/audit/export', '_blank')">Export Audit</button>
     </div>
-    <div class="header-right">
-      <div class="metrics" id="metrics"></div>
-    </div>
+    <div class="metrics" id="metrics"></div>
   </header>
 
   <div class="main">
@@ -169,15 +180,15 @@
         </select>
       </div>
       <div id="convList" style="display:flex;flex-direction:column;gap:8px;">
-        <div class="empty">Click "+ Seed Demo NDRs" to start.</div>
+        <div class="empty">Loading NDR queue...</div>
       </div>
     </div>
 
     <div class="chat-pane">
       <div class="chat-header">
         <div>
-          <div id="chatTitle" style="font-weight:600;font-size:14px;">Select a conversation</div>
-          <div id="chatSub" style="font-size:11.5px;color:var(--muted);"></div>
+          <div id="chatTitle" style="font-weight:700;font-size:14px;">Select a conversation</div>
+          <div id="chatSub" style="font-size:12px;color:var(--muted);"></div>
         </div>
         <div class="chat-actions">
           <button id="remindBtn" class="secondary" onclick="sendReminder()" style="display:none;">Send Reminder</button>
@@ -186,12 +197,12 @@
         </div>
       </div>
       <div class="messages" id="messages">
-        <div class="empty">Select an NDR on the left to inspect or simulate the WhatsApp chat.</div>
+        <div class="empty">Select an NDR on the left to view or simulate the WhatsApp chat.</div>
       </div>
-      <div id="takeoverBanner" style="display:none;padding:6px 20px;background:rgba(245,158,11,0.14);color:#f59e0b;font-size:12px;font-weight:600;border-top:1px solid var(--border);">
+      <div id="takeoverBanner" style="display:none;padding:8px 20px;background:var(--amber-light);color:var(--amber);font-size:12px;font-weight:600;border-top:1px solid #fde68a;">
         Human Takeover Active — Messages sent below will go as Ops Agent
       </div>
-      <div id="quickReplies" style="padding:8px 20px 0;display:none;gap:6px;flex-wrap:wrap;background:var(--panel);border-top:1px solid var(--border);">
+      <div id="quickReplies" class="quick-bar">
         <button class="secondary" onclick="quickSend('Tomorrow morning')">Tomorrow morning</button>
         <button class="secondary" onclick="quickSend('Haan sahi hai')">Haan sahi hai</button>
         <button class="secondary" onclick="quickSend('Switch to prepaid')">Switch to prepaid</button>
@@ -214,6 +225,7 @@
   <script>
     let activeId = null;
     let activeTakeover = false;
+    let autoSeeded = false;
 
     async function loadMetrics() {
       const res = await fetch('/api/metrics');
@@ -236,9 +248,18 @@
       if (lang) params.set('language', lang);
       const res = await fetch('/api/conversations?' + params.toString());
       let list = await res.json();
+
+      if (!list.length && !autoSeeded && !status && !lang && !q) {
+        autoSeeded = true;
+        await fetch('/api/demo/seed', { method: 'POST' });
+        const retry = await fetch('/api/conversations');
+        list = await retry.json();
+        await loadMetrics();
+      }
+
       if (q) list = list.filter(c => c.awb.toLowerCase().includes(q) || (c.brand || '').toLowerCase().includes(q));
       if (!list.length) {
-        document.getElementById('convList').innerHTML = '<div class="empty">No conversations yet.<br/>Click "+ Seed Demo NDRs" above.</div>';
+        document.getElementById('convList').innerHTML = '<div class="empty">No conversations match filters.</div>';
         return;
       }
       document.getElementById('convList').innerHTML = list.map(c => `
@@ -248,7 +269,7 @@
             <span class="pill">${c.language}</span>
           </div>
           <div class="conv-meta">${c.brand || 'Brand'} • ${c.reason_code}</div>
-          <div class="conv-meta" style="margin-top:4px;color:var(--sky);">${c.status.replace('_', ' ')}</div>
+          <div class="conv-meta" style="margin-top:4px;color:var(--sky);font-weight:600;">${c.status.replace('_', ' ')}</div>
         </div>
       `).join('');
     }
@@ -301,29 +322,6 @@
       if (!activeId) return;
       await fetch(`/api/conversations/${activeId}/voice-fallback`, { method: 'POST' });
       selectConv(activeId);
-    }
-
-    async function seedDemo() {
-      await fetch('/api/demo/seed', { method: 'POST' });
-      await loadConversations();
-      await loadMetrics();
-    }
-
-    async function checkPinUI() {
-      const pin = prompt('Enter 6-digit pincode to check serviceability:');
-      if (!pin || !pin.trim()) return;
-      const res = await fetch('/api/pincodes/' + encodeURIComponent(pin.trim()));
-      const data = await res.json();
-      alert(`Pincode ${data.pincode}: ${data.serviceable ? 'Serviceable' : 'Not serviceable'}`);
-    }
-
-    async function viewBrands() {
-      const res = await fetch('/api/brands');
-      const brands = await res.json();
-      const summary = Object.entries(brands)
-        .map(([k, v]) => `${k}: ${v.allowed_actions.join(', ')} (${v.tone})`)
-        .join('\n');
-      alert('Brand Policies:\n\n' + summary);
     }
 
     async function syncTMS() {
@@ -383,7 +381,7 @@
           headers: {'Content-Type': 'application/json'},
           body: JSON.stringify({text})
         });
-        if (!res.ok) alert('Conversation not found on this serverless instance. Click "+ Seed Demo NDRs" to start fresh.');
+        if (!res.ok) alert('Conversation not found on this serverless instance. Refresh to reload.');
       }
       await selectConv(activeId);
       await loadMetrics();
