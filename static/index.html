@@ -7,10 +7,14 @@
   <title>Dellivery | NDR Rescue</title>
   <link rel="icon" type="image/svg+xml" href="/static/mark.svg">
   <link rel="stylesheet" href="/static/console.css">
+  <style>
+    body.customer-mode .thread-actions { display: none !important; }
+  </style>
   <script src="/static/console.js" defer></script>
   <script>
     function setViewMode(mode) {
       const isCust = mode === 'customer';
+      document.body.classList.toggle('customer-mode', isCust);
       document.getElementById('modeOpsBtn').style.background = isCust ? 'transparent' : '#153e35';
       document.getElementById('modeOpsBtn').style.color = isCust ? '#334155' : '#fff';
       document.getElementById('modeCustBtn').style.background = isCust ? '#153e35' : 'transparent';
