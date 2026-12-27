@@ -131,12 +131,49 @@ async def eval_send_message(conv_id: str, req: MessageRequest) -> dict[str, Any]
     return {"messages": [{"text": r} for r in replies]}
 
 
+def _ensure_demo_seeded() -> int:
+    if CONVERSATIONS:
+        return 0
+    samples = [
+        ("DLVDEMO101", "Wakefit", "CUSTOMER_NOT_REACHABLE", "hinglish", "Mumbai"),
+        ("DLVDEMO102", "Plum", "ADDRESS_ISSUE", "en", "Bengaluru"),
+        ("DLVDEMO103", "boAt", "COD_NOT_READY", "hi", "Delhi"),
+        ("DLVDEMO104", "Bewakoof", "CUSTOMER_REFUSED", "ta", "Chennai"),
+        ("DLVDEMO105", "Mamaearth", "FUTURE_DELIVERY_REQUESTED", "en", "Pune"),
+        ("DLVDEMO106", "Sugar Cosmetics", "CUSTOMER_NOT_REACHABLE", "hi", "Lucknow"),
+        ("DLVDEMO107", "Wakefit", "ADDRESS_ISSUE", "hinglish", "Jaipur"),
+        ("DLVDEMO108", "boAt", "COD_NOT_READY", "ta", "Coimbatore"),
+    ]
+    created = 0
+    for awb, brand, reason, lang, city in samples:
+        cid = str(uuid.uuid4())
+        ndr = {
+            "awb": awb,
+            "brand": brand,
+            "reason_code": reason,
+            "customer": {"preferred_language": lang},
+            "address": {"city": city},
+        }
+        opener = build_opener(ndr, language=lang)
+        CONVERSATIONS[cid] = AgentState(
+            conversation_id=cid,
+            awb=awb,
+            ndr=ndr,
+            language=lang,
+            messages=[{"sender": "agent", "text": opener}],
+            timeline=[{"event": "ndr_fetched", "awb": awb}, {"event": "opener_sent", "awb": awb}],
+        )
+        created += 1
+    return created
+
+
 @app.get("/api/conversations")
 async def list_conversations(
     status: str | None = None,
     reason_code: str | None = None,
     language: str | None = None,
 ) -> list[dict[str, Any]]:
+    _ensure_demo_seeded()
     results = []
     for s in CONVERSATIONS.values():
         if status and s.status != status:
@@ -210,6 +247,7 @@ async def remind_conversation(conv_id: str) -> dict[str, Any]:
 
 @app.get("/api/metrics")
 async def get_metrics() -> dict[str, Any]:
+    _ensure_demo_seeded()
     total = len(CONVERSATIONS)
     resolved = sum(1 for s in CONVERSATIONS.values() if s.status == "resolved")
     rescued = sum(
