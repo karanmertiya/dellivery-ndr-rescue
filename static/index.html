@@ -25,6 +25,12 @@
       if (intro) intro.style.display = isCust ? 'none' : '';
       if (kpis) kpis.style.display = isCust ? 'none' : '';
       if (threadActions) threadActions.style.display = isCust ? 'none' : '';
+      const cMode = document.getElementById('composerMode');
+      const cHint = document.getElementById('composerHint');
+      if (isCust) {
+        if (cMode) cMode.textContent = 'WhatsApp Chat';
+        if (cHint) cHint.textContent = 'Customer view';
+      }
       const grid = document.querySelector('.workspace-grid');
       if (grid) {
         grid.style.gridTemplateColumns = isCust ? '1fr' : '';
