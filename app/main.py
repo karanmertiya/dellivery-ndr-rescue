@@ -96,6 +96,14 @@ async def customer_page() -> FileResponse:
     return FileResponse(str(cust_path))
 
 
+@app.get("/report")
+async def report_page() -> FileResponse:
+    rep_path = STATIC_DIR / "report.html"
+    if not rep_path.exists():
+        raise HTTPException(status_code=404, detail="Report UI not found")
+    return FileResponse(str(rep_path))
+
+
 @app.post("/api/eval/conversations")
 async def eval_start_conversation(req: EvalStartRequest) -> dict[str, Any]:
     if not ENABLE_EVAL_HOOKS:
