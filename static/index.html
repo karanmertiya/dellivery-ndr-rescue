@@ -16,17 +16,19 @@
       document.getElementById('modeCustBtn').style.background = isCust ? '#153e35' : 'transparent';
       document.getElementById('modeCustBtn').style.color = isCust ? '#fff' : '#334155';
       const queue = document.querySelector('.queue');
-      const timeline = document.querySelector('.timeline');
+      const details = document.querySelector('.details');
+      const intro = document.querySelector('.intro');
       const kpis = document.getElementById('metrics');
       const threadActions = document.querySelector('.thread-actions');
       if (queue) queue.style.display = isCust ? 'none' : '';
-      if (timeline) timeline.style.display = isCust ? 'none' : '';
+      if (details) details.style.display = isCust ? 'none' : '';
+      if (intro) intro.style.display = isCust ? 'none' : '';
       if (kpis) kpis.style.display = isCust ? 'none' : '';
       if (threadActions) threadActions.style.display = isCust ? 'none' : '';
       const grid = document.querySelector('.workspace-grid');
       if (grid) {
         grid.style.gridTemplateColumns = isCust ? '1fr' : '';
-        grid.style.maxHeight = 'calc(100vh - 180px)';
+        grid.style.maxHeight = isCust ? 'calc(100vh - 90px)' : 'calc(100vh - 180px)';
       }
     }
   </script>
