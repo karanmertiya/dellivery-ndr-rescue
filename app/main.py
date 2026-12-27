@@ -146,7 +146,7 @@ def _ensure_demo_seeded() -> int:
     ]
     created = 0
     for awb, brand, reason, lang, city in samples:
-        cid = str(uuid.uuid4())
+        cid = str(uuid.uuid5(uuid.NAMESPACE_DNS, awb))
         ndr = {
             "awb": awb,
             "brand": brand,
