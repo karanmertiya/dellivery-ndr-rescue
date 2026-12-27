@@ -216,6 +216,7 @@ def _ensure_demo_seeded() -> int:
             outcome=outcome,
             messages=msgs,
             timeline=tl,
+            llm_cost_inr=0.05 if awb == "DLVDEMO106" else 0.0,
             created_at=created_at,
             resolved_at=resolved_at,
         )
@@ -415,6 +416,7 @@ async def seed_demo_conversations() -> dict[str, Any]:
             outcome=outcome,
             messages=msgs,
             timeline=tl,
+            llm_cost_inr=0.05 if awb == "DLVDEMO106" else 0.0,
             created_at=created_at,
             resolved_at=resolved_at,
         )
