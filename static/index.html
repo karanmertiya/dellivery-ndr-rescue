@@ -1,395 +1,121 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dellivery NDR Rescue — Ops Console</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg: #f1f5f9;
-      --surface: #ffffff;
-      --surface-alt: #f8fafc;
-      --border: #e2e8f0;
-      --text: #0f172a;
-      --muted: #64748b;
-      --emerald: #059669;
-      --emerald-light: #ecfdf5;
-      --sky: #0284c7;
-      --amber: #d97706;
-      --amber-light: #fffbeb;
-      --rose: #e11d48;
-      --wa-bg: #efeae2;
-      --wa-in: #ffffff;
-      --wa-out: #d9fdd3;
-      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
-    }
-    * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
-
-    /* Header */
-    header {
-      background: var(--surface); padding: 14px 24px; display: flex; justify-content: space-between;
-      align-items: center; border-bottom: 1px solid var(--border); gap: 16px; flex-wrap: wrap;
-      box-shadow: var(--shadow); z-index: 10;
-    }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .logo {
-      width: 38px; height: 38px; border-radius: 10px;
-      background: linear-gradient(135deg, #10b981, #059669);
-      display: grid; place-items: center; font-weight: 700; color: #ffffff; font-size: 18px;
-      box-shadow: 0 2px 6px rgba(5, 150, 105, 0.25);
-    }
-    .brand-title { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; color: var(--text); }
-    .brand-sub { font-size: 12px; color: var(--muted); }
-    .toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-
-    /* Metrics */
-    .metrics { display: flex; gap: 10px; flex-wrap: wrap; }
-    .metric {
-      background: var(--surface-alt); padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border);
-      display: flex; flex-direction: column; min-width: 92px;
-    }
-    .metric span { font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
-    .metric strong { font-size: 16px; font-weight: 700; color: var(--text); margin-top: 2px; }
-    .metric.highlight { background: var(--emerald-light); border-color: #a7f3d0; }
-    .metric.highlight strong { color: var(--emerald); }
-
-    /* Buttons & Inputs */
-    button {
-      background: var(--emerald); color: #ffffff; border: none; padding: 8px 14px;
-      border-radius: 8px; cursor: pointer; font-size: 12.5px; font-weight: 600; transition: all 0.15s ease;
-    }
-    button:hover { background: #047857; transform: translateY(-1px); }
-    button.secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
-    button.secondary:hover { background: var(--surface-alt); border-color: #cbd5e1; }
-    button.warn { background: var(--amber-light); color: var(--amber); border: 1px solid #fde68a; }
-    button.warn:hover { background: #fef3c7; }
-    select, input {
-      background: var(--surface); color: var(--text); border: 1px solid var(--border);
-      padding: 8px 11px; border-radius: 8px; font-size: 13px; outline: none; transition: border-color 0.15s;
-    }
-    select:focus, input:focus { border-color: var(--emerald); box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.1); }
-
-    /* 3-Column Layout */
-    .main { display: grid; grid-template-columns: 320px 1fr 290px; flex: 1; overflow: hidden; }
-    .sidebar, .timeline-pane {
-      background: var(--surface); border-right: 1px solid var(--border);
-      overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px;
-    }
-    .timeline-pane { border-right: none; border-left: 1px solid var(--border); }
-    .pane-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
-    .filters { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-
-    /* Queue Cards */
-    .conv-item {
-      padding: 12px 14px; border-radius: 12px; background: var(--surface); cursor: pointer;
-      border: 1px solid var(--border); transition: all 0.15s ease; box-shadow: var(--shadow);
-    }
-    .conv-item:hover { border-color: #cbd5e1; background: var(--surface-alt); }
-    .conv-item.active { border-color: var(--emerald); background: var(--emerald-light); }
-    .conv-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-    .awb { font-weight: 700; font-size: 13.5px; color: var(--text); }
-    .pill {
-      font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
-      background: var(--surface-alt); color: var(--sky); border: 1px solid var(--border); text-transform: uppercase;
-    }
-    .conv-meta { font-size: 12px; color: var(--muted); }
-    .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--sky); }
-    .status-resolved .status-dot { background: var(--emerald); }
-    .status-opted_out .status-dot { background: var(--rose); }
-    .status-awaiting_confirm .status-dot { background: var(--amber); }
-
-    /* WhatsApp Chat Area */
-    .chat-pane {
-      display: flex; flex-direction: column; background: var(--wa-bg);
-      background-image: radial-gradient(rgba(15, 23, 42, 0.05) 1px, transparent 1px);
-      background-size: 20px 20px;
-    }
-    .chat-header {
-      padding: 14px 20px; background: var(--surface); border-bottom: 1px solid var(--border);
-      display: flex; justify-content: space-between; align-items: center; gap: 12px;
-    }
-    .chat-actions { display: flex; gap: 8px; }
-    .messages { flex: 1; padding: 20px 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
-    .msg {
-      max-width: 72%; padding: 10px 14px; border-radius: 14px; font-size: 13.5px;
-      line-height: 1.5; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08); color: var(--text);
-    }
-    .msg.agent { align-self: flex-start; background: var(--wa-in); border-top-left-radius: 4px; }
-    .msg.ops { align-self: flex-start; background: #e0f2fe; border-top-left-radius: 4px; border: 1px solid #bae6fd; }
-    .msg.customer { align-self: flex-end; background: var(--wa-out); border-top-right-radius: 4px; }
-    .msg .sender { font-size: 10px; font-weight: 700; color: var(--muted); margin-bottom: 4px; letter-spacing: 0.05em; }
-    .quick-bar {
-      padding: 10px 20px 0; display: none; gap: 6px; flex-wrap: wrap;
-      background: var(--surface); border-top: 1px solid var(--border);
-    }
-    .chat-input {
-      padding: 12px 20px; background: var(--surface); display: flex; gap: 10px;
-      border-top: 1px solid var(--border); align-items: center;
-    }
-    .chat-input input { flex: 1; padding: 10px 14px; }
-
-    /* Timeline */
-    .timeline-item {
-      font-size: 12px; font-weight: 500; padding: 10px 12px; background: var(--surface-alt);
-      border-radius: 8px; border: 1px solid var(--border); border-left: 3px solid var(--emerald);
-    }
-    .empty { color: var(--muted); font-size: 13px; text-align: center; margin-top: 48px; }
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#153e35">
+  <title>Dellivery | NDR Rescue</title>
+  <link rel="icon" type="image/svg+xml" href="/static/mark.svg">
+  <link rel="stylesheet" href="/static/console.css">
+  <script src="/static/console.js" defer></script>
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <div class="logo">D</div>
-      <div>
-        <div class="brand-title">Dellivery NDR Rescue</div>
-        <div class="brand-sub">WhatsApp AI Agent &amp; Operations Console</div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none"><path d="M5 9.5 16 3.5 27 9.5v13L16 28.5 5 22.5z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="m5.5 9.8 10.5 6 10.5-6M16 16v12M10.5 6.7l11 6.1" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>
+        </span>
+        <span class="brand-name">Dellivery</span>
+        <span class="brand-divider"></span>
+        <span class="brand-area">Operations</span>
+      </div>
+      <div class="top-actions">
+        <span class="environment"><i></i><span id="environmentLabel">Pilot workspace</span></span>
+        <button class="top-button" id="openSync"><span data-icon="refresh"></span> Sync TMS</button>
       </div>
     </div>
-    <div class="toolbar">
-      <button class="secondary" onclick="syncTMS()">Sync TMS</button>
-      <button class="secondary" onclick="checkPinUI()">Check Pincode</button>
-      <button class="secondary" onclick="viewBrands()">Brand Policies</button>
-      <button class="secondary" onclick="window.open('/api/audit/export', '_blank')">Export Audit</button>
-    </div>
-    <div class="metrics" id="metrics"></div>
   </header>
 
-  <div class="main">
-    <div class="sidebar">
-      <div class="pane-title">Active NDR Queue</div>
-      <input id="searchBox" placeholder="Search AWB or brand..." oninput="loadConversations()" />
-      <div class="filters">
-        <select id="filterStatus" onchange="loadConversations()">
-          <option value="">All Statuses</option>
-          <option value="active">Active</option>
-          <option value="awaiting_confirm">Awaiting Confirm</option>
-          <option value="resolved">Resolved</option>
-          <option value="opted_out">Opted Out</option>
-          <option value="handed_to_ops">Handed to Ops</option>
-        </select>
-        <select id="filterLang" onchange="loadConversations()">
-          <option value="">All Languages</option>
-          <option value="en">English</option>
-          <option value="hi">Hindi</option>
-          <option value="hinglish">Hinglish</option>
-          <option value="ta">Tamil</option>
-        </select>
+  <main class="page">
+    <div class="intro">
+      <div>
+        <div class="eyebrow"><span class="eyebrow-line"></span> LAST-MILE OPERATIONS</div>
+        <h1>NDR Rescue Console</h1>
+        <p>Monitor failed deliveries and guide customer conversations to resolution.</p>
       </div>
-      <div id="convList" style="display:flex;flex-direction:column;gap:8px;">
-        <div class="empty">Loading NDR queue...</div>
+      <div class="refresh-wrap">
+        <span id="updatedLabel" class="updated">Connecting…</span>
+        <button class="icon-button" id="refresh" aria-label="Refresh workspace" title="Refresh workspace"><span data-icon="refresh"></span></button>
       </div>
     </div>
 
-    <div class="chat-pane">
-      <div class="chat-header">
-        <div>
-          <div id="chatTitle" style="font-weight:700;font-size:14px;">Select a conversation</div>
-          <div id="chatSub" style="font-size:12px;color:var(--muted);"></div>
+    <section class="kpis" id="metrics" aria-label="Rescue metrics" aria-live="polite"></section>
+
+    <section class="workspace" aria-labelledby="workspaceTitle">
+      <div class="workspace-heading">
+        <div class="workspace-heading-title">
+          <span class="heading-icon" data-icon="inbox"></span>
+          <div><h2 id="workspaceTitle">Conversation workspace</h2><p>Review and manage the NDR queue</p></div>
         </div>
-        <div class="chat-actions">
-          <button id="remindBtn" class="secondary" onclick="sendReminder()" style="display:none;">Send Reminder</button>
-          <button id="voiceBtn" class="secondary" onclick="triggerVoice()" style="display:none;">Voice Call</button>
-          <button id="takeoverBtn" class="warn" onclick="toggleTakeover()" style="display:none;">Take Over</button>
+        <div class="workspace-actions">
+          <span class="live-label"><i></i> Live updates</span>
+          <details class="menu">
+            <summary class="icon-button" aria-label="Workspace tools" title="Workspace tools"><span data-icon="sliders"></span></summary>
+            <div class="menu-panel">
+              <button id="openPin"><span data-icon="pin"></span> Check pincode</button>
+              <button id="openBrands"><span data-icon="layers"></span> Brand policies</button>
+              <a href="/api/audit/export" target="_blank" rel="noopener"><span data-icon="download"></span> Export audit</a>
+            </div>
+          </details>
         </div>
       </div>
-      <div class="messages" id="messages">
-        <div class="empty">Select an NDR on the left to view or simulate the WhatsApp chat.</div>
-      </div>
-      <div id="takeoverBanner" style="display:none;padding:8px 20px;background:var(--amber-light);color:var(--amber);font-size:12px;font-weight:600;border-top:1px solid #fde68a;">
-        Human Takeover Active — Messages sent below will go as Ops Agent
-      </div>
-      <div id="quickReplies" class="quick-bar">
-        <button class="secondary" onclick="quickSend('Tomorrow morning')">Tomorrow morning</button>
-        <button class="secondary" onclick="quickSend('Haan sahi hai')">Haan sahi hai</button>
-        <button class="secondary" onclick="quickSend('Switch to prepaid')">Switch to prepaid</button>
-        <button class="secondary" onclick="quickSend('STOP')">STOP</button>
-      </div>
-      <div class="chat-input">
-        <input id="msgInput" placeholder="Type customer reply (or Ops message if taken over)..." onkeydown="if(event.key==='Enter')sendMessage()" />
-        <button onclick="sendMessage()">Send</button>
-      </div>
-    </div>
 
-    <div class="timeline-pane">
-      <div class="pane-title">Shipment Timeline</div>
-      <div id="timeline" style="display:flex;flex-direction:column;gap:8px;">
-        <div class="empty">No events yet.</div>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    let activeId = null;
-    let activeTakeover = false;
-    let autoSeeded = false;
-
-    async function loadMetrics() {
-      const res = await fetch('/api/metrics');
-      const m = await res.json();
-      document.getElementById('metrics').innerHTML = `
-        <div class="metric"><span>Contacted</span><strong>${m.contacted}</strong></div>
-        <div class="metric"><span>Resolved</span><strong>${m.resolved}</strong></div>
-        <div class="metric highlight"><span>Rescued</span><strong>${m.rescued_pct}%</strong></div>
-        <div class="metric"><span>Opt-Out</span><strong>${m.opted_out}</strong></div>
-        <div class="metric"><span>Cost / Order</span><strong>₹${m.avg_cost_inr}</strong></div>
-      `;
-    }
-
-    async function loadConversations() {
-      const status = document.getElementById('filterStatus').value;
-      const lang = document.getElementById('filterLang').value;
-      const q = (document.getElementById('searchBox')?.value || '').toLowerCase();
-      const params = new URLSearchParams();
-      if (status) params.set('status', status);
-      if (lang) params.set('language', lang);
-      const res = await fetch('/api/conversations?' + params.toString());
-      let list = await res.json();
-
-      if (!list.length && !autoSeeded && !status && !lang && !q) {
-        autoSeeded = true;
-        await fetch('/api/demo/seed', { method: 'POST' });
-        const retry = await fetch('/api/conversations');
-        list = await retry.json();
-        await loadMetrics();
-      }
-
-      if (q) list = list.filter(c => c.awb.toLowerCase().includes(q) || (c.brand || '').toLowerCase().includes(q));
-      if (!list.length) {
-        document.getElementById('convList').innerHTML = '<div class="empty">No conversations match filters.</div>';
-        return;
-      }
-      document.getElementById('convList').innerHTML = list.map(c => `
-        <div class="conv-item status-${c.status} ${c.conversation_id === activeId ? 'active' : ''}" onclick="selectConv('${c.conversation_id}')">
-          <div class="conv-top">
-            <span class="awb"><span class="status-dot"></span>${c.awb}</span>
-            <span class="pill">${c.language}</span>
+      <div class="workspace-grid">
+        <aside class="queue" aria-label="Conversation queue">
+          <div class="queue-head">
+            <div class="section-line"><h3>Shipment queue</h3><span class="count" id="queueCount">0</span></div>
+            <label class="search"><span data-icon="search"></span><input id="search" placeholder="Search AWB or brand" aria-label="Search AWB or brand"></label>
+            <div class="filters">
+              <select id="statusFilter" aria-label="Filter by status">
+                <option value="">All statuses</option><option value="active">Active</option>
+                <option value="awaiting_confirm">Awaiting confirmation</option><option value="resolved">Resolved</option>
+                <option value="opted_out">Opted out</option><option value="handed_to_ops">With ops</option><option value="closed">Closed</option>
+              </select>
+              <select id="languageFilter" aria-label="Filter by language">
+                <option value="">All languages</option><option value="en">English</option><option value="hi">Hindi</option>
+                <option value="hinglish">Hinglish</option><option value="ta">Tamil</option>
+              </select>
+            </div>
           </div>
-          <div class="conv-meta">${c.brand || 'Brand'} • ${c.reason_code}</div>
-          <div class="conv-meta" style="margin-top:4px;color:var(--sky);font-weight:600;">${c.status.replace('_', ' ')}</div>
-        </div>
-      `).join('');
-    }
+          <div id="queueList" class="queue-list"><p class="empty">Loading shipments…</p></div>
+        </aside>
 
-    async function selectConv(id) {
-      activeId = id;
-      const res = await fetch('/api/conversations/' + id);
-      const c = await res.json();
-      activeTakeover = c.human_takeover;
-      document.getElementById('chatTitle').textContent = `${c.awb} — ${c.ndr.brand}`;
-      document.getElementById('chatSub').textContent = `${c.ndr.reason_code} • ${c.language.toUpperCase()} • ${c.status}`;
-      document.getElementById('remindBtn').style.display = 'inline-block';
-      document.getElementById('voiceBtn').style.display = 'inline-block';
-      const btn = document.getElementById('takeoverBtn');
-      btn.style.display = 'inline-block';
-      btn.textContent = activeTakeover ? 'Resume AI' : 'Take Over';
-      document.getElementById('takeoverBanner').style.display = activeTakeover ? 'block' : 'none';
-      document.getElementById('quickReplies').style.display = activeTakeover ? 'none' : 'flex';
-      document.getElementById('messages').innerHTML = c.messages.map(m => `
-        <div class="msg ${m.sender}">
-          <div class="sender">${m.sender.toUpperCase()}</div>
-          <div>${m.text}</div>
-        </div>
-      `).join('');
-      const msgBox = document.getElementById('messages');
-      msgBox.scrollTop = msgBox.scrollHeight;
-      document.getElementById('timeline').innerHTML = c.timeline.map(t => `
-        <div class="timeline-item">${t.event}</div>
-      `).join('');
-      loadConversations();
-    }
+        <section class="conversation" aria-label="Selected conversation">
+          <div id="conversationHeader" class="conversation-header">
+            <div><h3>Select a shipment</h3><p>Conversation details appear here</p></div>
+          </div>
+          <div class="chat-scroll" id="chatScroll" aria-live="polite"><p class="empty">Choose a shipment from the queue.</p></div>
+          <div class="composer" id="composer" hidden>
+            <div class="composer-label"><span data-icon="message"></span><strong id="composerMode">Customer simulator</strong><span id="composerHint">Preview the agent’s response</span></div>
+            <form id="messageForm" class="message-form">
+              <input id="messageInput" autocomplete="off" placeholder="Type a customer reply…" aria-label="Message">
+              <button class="primary" type="submit" id="sendButton"><span data-icon="send"></span><span>Send</span></button>
+            </form>
+            <div id="quickReplies" class="quick-replies">
+              <span>Try</span><button type="button" data-reply="Tomorrow morning">Tomorrow morning</button>
+              <button type="button" data-reply="Switch to prepaid">Prepaid</button>
+              <button type="button" data-reply="Yes, confirm">Confirm</button>
+            </div>
+          </div>
+        </section>
 
-    async function toggleTakeover() {
-      if (!activeId) return;
-      await fetch(`/api/conversations/${activeId}/takeover`, {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({human_takeover: !activeTakeover})
-      });
-      selectConv(activeId);
-    }
-
-    async function sendReminder() {
-      if (!activeId) return;
-      await fetch(`/api/conversations/${activeId}/remind`, { method: 'POST' });
-      selectConv(activeId);
-    }
-
-    async function triggerVoice() {
-      if (!activeId) return;
-      await fetch(`/api/conversations/${activeId}/voice-fallback`, { method: 'POST' });
-      selectConv(activeId);
-    }
-
-    async function syncTMS() {
-      const key = prompt('Enter your TMS Sandbox API key:');
-      if (!key || !key.trim()) return;
-      const res = await fetch('/api/tms/sync', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({tms_api_key: key.trim(), limit: 10})
-      });
-      if (!res.ok) {
-        alert('TMS sync failed. Check your API key.');
-        return;
-      }
-      await loadConversations();
-      await loadMetrics();
-    }
-
-    async function checkPinUI() {
-      const pin = prompt('Enter 6-digit pincode to check serviceability:');
-      if (!pin || !pin.trim()) return;
-      const res = await fetch('/api/pincodes/' + encodeURIComponent(pin.trim()));
-      const data = await res.json();
-      alert(`Pincode ${data.pincode}: ${data.serviceable ? 'Serviceable' : 'Not serviceable'}`);
-    }
-
-    async function viewBrands() {
-      const res = await fetch('/api/brands');
-      const brands = await res.json();
-      const summary = Object.entries(brands)
-        .map(([k, v]) => `${k}: ${v.allowed_actions.join(', ')} (${v.tone})`)
-        .join('\n');
-      alert('Brand Policies:\n\n' + summary);
-    }
-
-    async function quickSend(text) {
-      document.getElementById('msgInput').value = text;
-      await sendMessage();
-    }
-
-    async function sendMessage() {
-      if (!activeId) return;
-      const input = document.getElementById('msgInput');
-      const text = input.value.trim();
-      if (!text) return;
-      input.value = '';
-      if (activeTakeover) {
-        const res = await fetch(`/api/conversations/${activeId}/takeover`, {
-          method: 'POST',
-          headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({human_takeover: true, message: text})
-        });
-        if (!res.ok) alert('Failed to send Ops message (session expired on serverless).');
-      } else {
-        const res = await fetch(`/api/eval/conversations/${activeId}/messages`, {
-          method: 'POST',
-          headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({text})
-        });
-        if (!res.ok) alert('Conversation not found on this serverless instance. Refresh to reload.');
-      }
-      await selectConv(activeId);
-      await loadMetrics();
-    }
-
-    loadMetrics();
-    loadConversations();
-    setInterval(() => { loadMetrics(); loadConversations(); }, 5000);
-  </script>
+        <aside class="details" aria-label="Shipment details and timeline">
+          <div class="detail-section"><div class="section-line"><h3>Shipment details</h3><span class="detail-icon" data-icon="package"></span></div>
+            <div id="shipmentDetails"><p class="empty small">Select a shipment to view details.</p></div>
+          </div>
+          <div class="detail-section timeline-section"><div class="section-line"><h3>Event timeline</h3><span class="detail-icon" data-icon="clock"></span></div>
+            <div id="timeline"><p class="empty small">No events yet.</p></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+    <footer> Dellivery Operations <span>·</span> NDR Rescue pilot</footer>
+  </main>
+  <dialog id="toolDialog">
+    <div class="dialog-head"><h2 id="dialogTitle"></h2><button class="icon-button" id="closeDialog" aria-label="Close dialog"><span data-icon="x"></span></button></div>
+    <div id="dialogBody"></div>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
