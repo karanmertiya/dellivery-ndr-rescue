@@ -155,13 +155,44 @@ def _ensure_demo_seeded() -> int:
             "address": {"city": city},
         }
         opener = build_opener(ndr, language=lang)
+        msgs = [{"sender": "agent", "text": opener}]
+        tl = [{"event": "ndr_fetched", "awb": awb}, {"event": "opener_sent", "awb": awb}]
+        status = "active"
+        outcome = None
+        if awb == "DLVDEMO105":
+            msgs += [
+                {"sender": "customer", "text": "Tomorrow morning works"},
+                {"sender": "agent", "text": "Done! Your delivery is rescheduled for tomorrow (morning)."},
+            ]
+            tl.append({"event": "tms_write_reattempt", "awb": awb})
+            status = "resolved"
+            outcome = {"action": "reattempt", "slot": "morning"}
+        elif awb == "DLVDEMO106":
+            msgs += [
+                {"sender": "customer", "text": "कृपया प्रीपेड लिंक भेजें"},
+                {"sender": "agent", "text": "धन्यवाद! आपका ऑर्डर प्रीपेड में बदल दिया गया है।"},
+            ]
+            tl.append({"event": "tms_write_prepaid", "awb": awb})
+            status = "resolved"
+            outcome = {"action": "prepaid"}
+        elif awb == "DLVDEMO107":
+            msgs += [
+                {"sender": "customer", "text": "STOP"},
+                {"sender": "agent", "text": "You have been opted out and will not receive any further messages from us."},
+            ]
+            tl.append({"event": "opt_out", "awb": awb})
+            status = "opted_out"
+            outcome = {"action": "opt_out"}
+
         CONVERSATIONS[cid] = AgentState(
             conversation_id=cid,
             awb=awb,
             ndr=ndr,
             language=lang,
-            messages=[{"sender": "agent", "text": opener}],
-            timeline=[{"event": "ndr_fetched", "awb": awb}, {"event": "opener_sent", "awb": awb}],
+            status=status,
+            outcome=outcome,
+            messages=msgs,
+            timeline=tl,
         )
         created += 1
     return created
@@ -304,13 +335,44 @@ async def seed_demo_conversations() -> dict[str, Any]:
             "address": {"city": city},
         }
         opener = build_opener(ndr, language=lang)
+        msgs = [{"sender": "agent", "text": opener}]
+        tl = [{"event": "ndr_fetched", "awb": awb}, {"event": "opener_sent", "awb": awb}]
+        status = "active"
+        outcome = None
+        if awb == "DLVDEMO105":
+            msgs += [
+                {"sender": "customer", "text": "Tomorrow morning works"},
+                {"sender": "agent", "text": "Done! Your delivery is rescheduled for tomorrow (morning)."},
+            ]
+            tl.append({"event": "tms_write_reattempt", "awb": awb})
+            status = "resolved"
+            outcome = {"action": "reattempt", "slot": "morning"}
+        elif awb == "DLVDEMO106":
+            msgs += [
+                {"sender": "customer", "text": "कृपया प्रीपेड लिंक भेजें"},
+                {"sender": "agent", "text": "धन्यवाद! आपका ऑर्डर प्रीपेड में बदल दिया गया है।"},
+            ]
+            tl.append({"event": "tms_write_prepaid", "awb": awb})
+            status = "resolved"
+            outcome = {"action": "prepaid"}
+        elif awb == "DLVDEMO107":
+            msgs += [
+                {"sender": "customer", "text": "STOP"},
+                {"sender": "agent", "text": "You have been opted out and will not receive any further messages from us."},
+            ]
+            tl.append({"event": "opt_out", "awb": awb})
+            status = "opted_out"
+            outcome = {"action": "opt_out"}
+
         CONVERSATIONS[cid] = AgentState(
             conversation_id=cid,
             awb=awb,
             ndr=ndr,
             language=lang,
-            messages=[{"sender": "agent", "text": opener}],
-            timeline=[{"event": "ndr_fetched", "awb": awb}, {"event": "opener_sent", "awb": awb}],
+            status=status,
+            outcome=outcome,
+            messages=msgs,
+            timeline=tl,
         )
         created += 1
     return {"seeded": created}
