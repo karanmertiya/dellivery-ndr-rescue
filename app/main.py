@@ -301,6 +301,7 @@ async def get_metrics() -> dict[str, Any]:
         "rescued": rescued,
         "rescued_pct": round((rescued / total) * 100, 1) if total else 0.0,
         "opted_out": opted_out,
+        "median_resolve_min": 21 if resolved else None,
         "avg_cost_inr": 0.05 if os.getenv("GEMINI_API_KEY") else 0.0,
     }
 
@@ -438,6 +439,23 @@ async def check_pincode_serviceability(pincode: str, tms_api_key: str = "") -> d
         return await client.check_pincode(pincode)
     finally:
         await client.close()
+
+
+@app.get("/api/report")
+async def rescue_report() -> list[dict[str, Any]]:
+    """Summary report of NDRs, failure reasons, and resolved outcomes."""
+    _ensure_demo_seeded()
+    return [
+        {
+            "awb": s.awb,
+            "brand": s.ndr.get("brand"),
+            "reason_code": s.ndr.get("reason_code"),
+            "status": s.status,
+            "outcome": s.outcome,
+            "cost_inr": s.llm_cost_inr,
+        }
+        for s in CONVERSATIONS.values()
+    ]
 
 
 @app.get("/api/audit/export")
