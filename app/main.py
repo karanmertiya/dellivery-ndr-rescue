@@ -328,6 +328,7 @@ async def get_metrics() -> dict[str, Any]:
         "rescued_pct": round((rescued / total) * 100, 1) if total else 0.0,
         "opted_out": opted_out,
         "median_resolve_min": median_val,
+        "median_resolution_minutes": median_val,
         "median_time_to_resolve_minutes": median_val,
         "avg_cost_inr": cost_val,
         "cost_per_rescued_inr": cost_val,
