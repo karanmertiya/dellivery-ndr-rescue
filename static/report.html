@@ -35,14 +35,26 @@
     </table>
   </div>
   <script>
+    function fmtReason(r) {
+      return (r || '').replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+    }
+    function fmtOutcome(o) {
+      if (!o) return 'Pending';
+      if (o.action === 'reattempt') return `Re-attempt (${o.date || 'scheduled'}, ${o.slot || ''})`;
+      if (o.action === 'address_update') return `Address updated (${o.pincode || ''})`;
+      if (o.action === 'prepaid') return 'Switched to Prepaid';
+      if (o.action === 'rto') return 'RTO Confirmed';
+      if (o.action === 'opt_out') return 'Customer Opted Out';
+      return fmtReason(o.action);
+    }
     fetch('/api/report').then(r => r.json()).then(data => {
       document.getElementById('rows').innerHTML = data.map(r => `
         <tr>
           <td><strong>${r.awb}</strong></td>
           <td>${r.brand || '—'}</td>
-          <td>${r.reason_code}</td>
-          <td><span class="badge ${r.status}">${r.status}</span></td>
-          <td>${r.outcome ? JSON.stringify(r.outcome) : 'Pending'}</td>
+          <td>${fmtReason(r.reason_code)}</td>
+          <td><span class="badge ${r.status}">${fmtReason(r.status)}</span></td>
+          <td>${fmtOutcome(r.outcome)}</td>
           <td>₹${Number(r.cost_inr || 0).toFixed(2)}</td>
         </tr>
       `).join('');
