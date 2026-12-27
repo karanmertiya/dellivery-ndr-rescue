@@ -160,6 +160,22 @@ def _ensure_demo_seeded() -> int:
         ("DLVDEMO106", "Sugar Cosmetics", "CUSTOMER_NOT_REACHABLE", "hi", "Lucknow"),
         ("DLVDEMO107", "Wakefit", "ADDRESS_ISSUE", "hinglish", "Jaipur"),
         ("DLVDEMO108", "boAt", "COD_NOT_READY", "ta", "Coimbatore"),
+        ("DLVDEMO109", "Plum", "CUSTOMER_NOT_REACHABLE", "en", "Hyderabad"),
+        ("DLVDEMO110", "Bewakoof", "ADDRESS_ISSUE", "hi", "Patna"),
+        ("DLVDEMO111", "Mamaearth", "COD_NOT_READY", "hinglish", "Chandigarh"),
+        ("DLVDEMO112", "Sugar Cosmetics", "CUSTOMER_REFUSED", "en", "Kolkata"),
+        ("DLVDEMO113", "Wakefit", "FUTURE_DELIVERY_REQUESTED", "ta", "Madurai"),
+        ("DLVDEMO114", "boAt", "CUSTOMER_NOT_REACHABLE", "hinglish", "Noida"),
+        ("DLVDEMO115", "Plum", "ADDRESS_ISSUE", "en", "Bengaluru"),
+        ("DLVDEMO116", "Bewakoof", "COD_NOT_READY", "hi", "Indore"),
+        ("DLVDEMO117", "Mamaearth", "CUSTOMER_NOT_REACHABLE", "ta", "Chennai"),
+        ("DLVDEMO118", "Sugar Cosmetics", "ADDRESS_ISSUE", "hinglish", "Pune"),
+        ("DLVDEMO119", "Wakefit", "CUSTOMER_REFUSED", "en", "Mumbai"),
+        ("DLVDEMO120", "boAt", "FUTURE_DELIVERY_REQUESTED", "hi", "Kanpur"),
+        ("DLVDEMO121", "Plum", "CUSTOMER_NOT_REACHABLE", "hinglish", "Gurugram"),
+        ("DLVDEMO122", "Bewakoof", "ADDRESS_ISSUE", "ta", "Trichy"),
+        ("DLVDEMO123", "Mamaearth", "COD_NOT_READY", "en", "Ahmedabad"),
+        ("DLVDEMO124", "Sugar Cosmetics", "CUSTOMER_NOT_REACHABLE", "hi", "Bhopal"),
     ]
     created = 0
     for awb, brand, reason, lang, city in samples:

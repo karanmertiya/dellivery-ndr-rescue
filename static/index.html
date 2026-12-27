@@ -158,5 +158,30 @@
     <div id="dialogBody"></div>
   </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script>
+    let currentPage = 1;
+    const PAGE_SIZE = 8;
+    function applyQueuePagination() {
+      const list = document.getElementById('queueList');
+      if (!list) return;
+      const items = Array.from(list.children);
+      const totalPages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
+      if (currentPage > totalPages) currentPage = totalPages;
+      const start = (currentPage - 1) * PAGE_SIZE;
+      items.forEach((el, idx) => {
+        el.style.display = (idx >= start && idx < start + PAGE_SIZE) ? '' : 'none';
+      });
+      const lbl = document.getElementById('pageLabel');
+      if (lbl) lbl.textContent = `Page ${currentPage} / ${totalPages}`;
+    }
+    function changePage(delta) {
+      currentPage = Math.max(1, currentPage + delta);
+      applyQueuePagination();
+    }
+    window.addEventListener('DOMContentLoaded', () => {
+      const list = document.getElementById('queueList');
+      if (list) new MutationObserver(applyQueuePagination).observe(list, { childList: true });
+    });
+  </script>
 </body>
 </html>
